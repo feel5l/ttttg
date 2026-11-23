@@ -1,25 +1,119 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { useEffect, useState } from 'react';
+import { ArrowDownLeft, ArrowLeft, BookOpen, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles } from 'lucide-react';
+import { lessons, type ModelId, type ScienceModel } from '@/data/lessons';
+import ModelViewer from '@/components/ScienceViewer';
+import EnvironmentSimulation from '@/components/EnvironmentSimulation';
+import type { SimulationId } from '@/simulations/common';
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollution'];
+
+const modelSymbols: Record<ModelId, string> = {
+  camel: '01', lizard: '02', fish: '03', beaver: '04', roots: '05', forest: '06', drought: '07', pollution: '08', leopard: '09',
+};
+
+function Preview({ model }: { model: ScienceModel }) {
+  const [failed, setFailed] = useState(false);
+  return <div className={`preview preview-${model.id}`}>
+    <span className="preview-orbit orbit-one" /><span className="preview-orbit orbit-two" />
+    {failed ? <div className="preview-placeholder" aria-label="المعاينة غير متاحة"><Box size={38} strokeWidth={1.2} /><span>المعاينة غير متاحة</span></div> : <img src={`/previews/${model.id}.png`} alt={`معاينة ${model.name}`} onError={() => setFailed(true)} />}
+    <span className="preview-index">{modelSymbols[model.id]} / 09</span>
+    <span className="preview-corner"><Rotate3D size={16} /> 3D</span>
+  </div>;
+}
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const requestedId = new URLSearchParams(window.location.search).get('model');
+  const initialLesson = Math.max(0, lessons.findIndex(item => item.models.some(entry => entry.id === requestedId)));
+  const initialModel = Math.max(0, lessons[initialLesson].models.findIndex(entry => entry.id === requestedId));
+  const [lessonIndex, setLessonIndex] = useState(initialLesson);
+  const [modelIndex, setModelIndex] = useState(initialModel);
+  const lesson = lessons[lessonIndex];
+  const model = lesson.models[modelIndex];
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+  const updateModelUrl = (id: ModelId) => {
+    if (id === model.id) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('model') === id) return;
+    url.searchParams.set('model', id);
+    window.history.pushState(null, '', url);
+  };
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const id = new URLSearchParams(window.location.search).get('model');
+      const nextLesson = lessons.findIndex(item => item.models.some(entry => entry.id === id));
+      if (nextLesson < 0) { setLessonIndex(0); setModelIndex(0); return; }
+      const nextModel = lessons[nextLesson].models.findIndex(entry => entry.id === id);
+      setLessonIndex(nextLesson);
+      setModelIndex(nextModel);
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, []);
+  const chooseLesson = (index: number) => { setLessonIndex(index); setModelIndex(0); updateModelUrl(lessons[index].models[0].id); };
+  const chooseModel = (index: number) => {
+    setModelIndex(index);
+    updateModelUrl(lesson.models[index].id);
+    window.setTimeout(() => document.getElementById('viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  };
+
+  return <div className="app-shell" dir="rtl">
+    <header className="site-header">
+      <a className="brand" href="#top" aria-label="مختبر العلوم ثلاثي الأبعاد، الصفحة الرئيسية">
+        <span className="brand-mark"><span /><span /><span /><i /></span>
+        <span><strong>مختبر العلوم</strong><small>ثلاثي الأبعاد</small></span>
+      </a>
+      <div className="header-note"><span className="header-dot" /> مساحة للتعلّم بالاكتشاف <span className="header-divider" /> الصف الثالث الابتدائي</div>
+      <a className="header-guide" href="#teacher-guide"><BookOpen size={17} /> دليل المعلم <ArrowDownLeft size={15} /></a>
+    </header>
+
+    <div className="layout" id="top">
+      <aside className="sidebar" aria-label="الدروس">
+        <div className="sidebar-heading"><span>مكتبة الدروس</span><span>03</span></div>
+        <p className="sidebar-intro">اختر درسًا لتبدأ رحلة الاستكشاف.</p>
+        <nav className="lesson-nav">
+          {lessons.map((item, index) => <button key={item.number} className={`lesson-link ${index === lessonIndex ? 'active' : ''}`} onClick={() => chooseLesson(index)} aria-current={index === lessonIndex ? 'page' : undefined}>
+            <span className="lesson-number">{item.number}</span><span className="lesson-label"><small>الدرس {item.number}</small><strong>{item.shortTitle}</strong></span><ChevronLeft className="lesson-chevron" size={17} />
+          </button>)}
+        </nav>
+        <div className="sidebar-bottom"><div className="sidebar-illustration"><Compass size={30} strokeWidth={1.1} /><span>✳</span></div><strong>نتعلّم بالملاحظة</strong><p>انظر عن قرب، اسأل، ثم اكتشف الإجابة مع طلابك.</p><span className="side-caption">مغامرة علمية صغيرة كل يوم</span></div>
+      </aside>
+
+      <main className="main-content">
+        <section className="intro">
+          <div className="intro-copy"><div className="eyebrow"><span /> مُختبر صغير، اكتشافات كبيرة</div><h1>الطبيعة أقرب<br /><em>مما تتخيّل.</em></h1><p>استكشف عالم المخلوقات الحية والبيئات من حولنا، بنماذج ثلاثية الأبعاد وأسئلة تفتح باب الفضول.</p><a href="#models" className="intro-link">ابدأ الاستكشاف <ArrowLeft size={17} /></a></div>
+          <div className="intro-art" aria-hidden="true"><div className="art-ring ring-a" /><div className="art-ring ring-b" /><div className="art-ring ring-c" /><div className="art-center"><Leaf size={65} strokeWidth={0.8} /></div><span className="art-label label-top">OBSERVE / 01</span><span className="art-label label-bottom">NATURE IN 3D</span><span className="art-cross">✳</span></div>
+          <div className="intro-number" aria-hidden="true">SCIENCE<br />LAB — 03</div>
+        </section>
+
+        <section className="collection" id="models">
+          <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>نماذج الدرس</span><strong>٠٣ <small>/ ٠٣</small></strong></div></div>
+          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={item.number} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>الدرس {item.number}</button>)}</div>
+          <div className="model-grid">
+            {lesson.models.map((item, index) => <button key={item.id} className={`model-card ${index === modelIndex ? 'selected' : ''}`} onClick={() => chooseModel(index)} aria-pressed={index === modelIndex}>
+              <Preview model={item} />
+              <span className="model-card-body"><span className="model-overline">النموذج {item.number} <span>•</span> {item.subtitle}</span><span className="model-card-title">{item.name}<span className="card-arrow"><ArrowLeft size={17} /></span></span><span className="model-card-action">استكشف النموذج <ArrowLeft size={14} /></span></span>
+            </button>)}
+          </div>
+        </section>
+
+        <section className="explore-section" id="viewer">
+          <div className="explore-heading"><div><span className="section-kicker">مساحة الاستكشاف <span>/</span> النموذج {model.number}</span><h2>لنلقِ نظرة عن قرب.</h2></div><p><Rotate3D size={18} /> اسحب المجسم لتدويره واستكشفه من كل الجهات</p></div>
+          <ModelViewer key={`viewer-${model.id}`} model={model} />
+          {simulationIds.includes(model.id) && <EnvironmentSimulation key={`simulation-${model.id}`} id={model.id as SimulationId} />}
+        </section>
+
+        <section className="teacher-section" id="teacher-guide">
+          <div className="teacher-heading"><div><span className="section-kicker">ملاحظات للمعلم <span>/</span> ٣ دقائق لكل نموذج</span><h2>رحلة قصيرة، تعلّم أعمق.</h2><p>تسلسل مرن لإشراك الطلاب في استكشاف «{model.name}».</p></div><span className="teacher-icon"><GraduationCap size={29} strokeWidth={1.4} /></span></div>
+          <div className="timeline">
+            <div className="timeline-step"><div><span>01</span><strong>التنبؤ</strong><em>٣٠ ثانية</em></div><p>اعرض النموذج دون تسميات واطرح سؤالًا.</p></div>
+            <div className="timeline-step"><div><span>02</span><strong>الاستكشاف</strong><em>٦٠ ثانية</em></div><p>دوّر النموذج أو استخدم التفاعل المتاح.</p></div>
+            <div className="timeline-step"><div><span>03</span><strong>المناقشة</strong><em>٦٠ ثانية</em></div><p>دع الطلاب يشاركون ملاحظاتهم وتفسيراتهم.</p></div>
+            <div className="timeline-step"><div><span>04</span><strong>التحقّق</strong><em>٣٠ ثانية</em></div><p>اكشف الإجابة، ثم اسأل: {model.application}</p></div>
+          </div>
+          <p className="teacher-footnote"><Lightbulb size={16} /> نحو ٩ دقائق للنماذج الثلاثة في كل درس، ويمكن تعديل الزمن حسب الحصة.</p>
+        </section>
+        <footer className="site-footer"><div><Sparkles size={16} /> صُمّم لفضول أكبر في كل حصة.</div><p>محتوى إثرائي مبسّط؛ لم تُرفق الدروس للتحقق من مطابقته للمنهج الرسمي.</p></footer>
       </main>
     </div>
-  );
+  </div>;
 }

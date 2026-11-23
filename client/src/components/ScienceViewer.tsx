@@ -1,0 +1,145 @@
+import '@google/model-viewer';
+import type { ModelViewerElement } from '@google/model-viewer';
+import { createElement, useEffect, useRef, useState } from 'react';
+import { AlertCircle, ArrowUpRight, Check, Copy, Expand, Eye, HelpCircle, Info, Maximize2, Minus, Move3D, Plus, RotateCcw, RotateCw, Sparkles, X } from 'lucide-react';
+import type { ScienceModel } from '@/data/lessons';
+
+type LoadState = 'loading' | 'loaded' | 'error';
+
+export default function ScienceViewer({ model }: { model: ScienceModel }) {
+  const viewer = useRef<ModelViewerElement | null>(null);
+  const stage = useRef<HTMLDivElement | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>('loading');
+  const [attempt, setAttempt] = useState(0);
+  const [rotating, setRotating] = useState(false);
+  const [question, setQuestion] = useState(false);
+  const [answer, setAnswer] = useState(false);
+  const [showParts, setShowParts] = useState(false);
+  const [lizardBackground, setLizardBackground] = useState<'sand' | 'contrast'>('sand');
+  const [lighting, setLighting] = useState<'soft' | 'bright'>('bright');
+  const [showLeopardCard, setShowLeopardCard] = useState(false);
+  const [hasUsdz, setHasUsdz] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
+
+  useEffect(() => {
+    const element = viewer.current;
+    if (!element) return;
+    const onLoad = () => setLoadState('loaded');
+    const onError = () => setLoadState('error');
+    element.addEventListener('load', onLoad);
+    element.addEventListener('error', onError);
+    return () => { element.removeEventListener('load', onLoad); element.removeEventListener('error', onError); };
+  }, [attempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    // A static host may return its HTML fallback for a missing file, so don't
+    // treat a successful response alone as evidence that the USDZ exists.
+    fetch(`/models/${model.id}.usdz`, { method: 'HEAD', signal: controller.signal })
+      .then(response => {
+        const type = response.headers.get('content-type') || '';
+        const length = Number(response.headers.get('content-length') || 0);
+        setHasUsdz(response.ok && !type.includes('text/html') && (!!type || length > 0));
+      }).catch(() => setHasUsdz(false));
+    return () => controller.abort();
+  }, [model.id]);
+
+  useEffect(() => {
+    if (viewer.current) viewer.current.autoRotate = rotating;
+  }, [rotating, attempt]);
+
+  useEffect(() => {
+    if (viewer.current) viewer.current.exposure = lighting === 'soft' ? 0.48 : 1.1;
+  }, [lighting, attempt]);
+
+  const reset = () => {
+    const element = viewer.current;
+    if (!element) return;
+    element.cameraOrbit = '0deg 75deg 105%';
+    element.cameraTarget = 'auto auto auto';
+    element.fieldOfView = 'auto';
+    element.jumpCameraToGoal();
+    setRotating(false);
+  };
+  const setView = (view: 'top' | 'side') => {
+    if (!viewer.current) return;
+    viewer.current.cameraOrbit = view === 'top' ? '0deg 5deg 105%' : '90deg 75deg 105%';
+  };
+  const fullScreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.current?.requestFullscreen();
+      setFullscreenError(false);
+    } catch { setFullscreenError(true); }
+  };
+  const shareUrl = typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?model=${model.id}`;
+  const shareIsLocal = typeof window !== 'undefined' && (window.location.protocol !== 'https:' || ['localhost', '127.0.0.1', '0.0.0.0', '[::1]'].includes(window.location.hostname));
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(shareUrl); setCopied(true); }
+    catch { setCopied(false); }
+  };
+
+  const modelElement = createElement('model-viewer', {
+    key: attempt,
+    ref: viewer,
+    src: `/models/${model.id}.glb`,
+    alt: `نموذج ثلاثي الأبعاد: ${model.name}`,
+    'camera-controls': true,
+    'touch-action': 'none',
+    'interaction-prompt': 'none',
+    'shadow-intensity': '0.8',
+    'camera-orbit': '0deg 75deg 105%',
+    'ar': true,
+    'ar-modes': hasUsdz ? 'webxr scene-viewer quick-look' : 'webxr scene-viewer',
+    ...(hasUsdz ? { 'ios-src': `/models/${model.id}.usdz` } : {}),
+  }, createElement('button', { slot: 'ar-button', className: 'ar-button' }, 'عرض في الواقع المعزز ↗'));
+
+  return <div className="viewer-layout">
+    <div className="viewer-main">
+      <div className={`viewer-stage ${model.id === 'lizard' && lizardBackground === 'contrast' ? 'stage-contrast' : ''} ${model.id === 'fish' ? 'stage-ocean' : ''}`} ref={stage}>
+        <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / 09</span></div>
+        <div className="model-canvas">{modelElement}</div>
+        {loadState === 'loading' && <div className="stage-message" role="status"><span className="loading-ring" /><strong>جارٍ تحميل النموذج...</strong><small>قد يستغرق الأمر لحظات.</small></div>}
+        {loadState === 'error' && <div className="stage-message stage-error" role="status"><span className="error-icon"><AlertCircle size={26} /></span><strong>تعذّر تحميل هذا النموذج</strong><small>قد لا يكون ملف المجسم متاحًا بعد أو حدث خطأ أثناء تحميله. لا تُعرض معاينة بديلة على أنها مجسم.</small><button onClick={() => { setLoadState('loading'); setAttempt(value => value + 1); }}>إعادة المحاولة <RotateCcw size={14} /></button></div>}
+        <div className="stage-bottom"><span><Move3D size={15} /> اسحب للدوران <span className="stage-separator">•</span> مرّر للتكبير</span><button onClick={fullScreen} aria-label="تبديل ملء الشاشة" title="ملء الشاشة"><Maximize2 size={18} /></button></div>
+        <div className="fullscreen-tools" aria-label="أدوات العرض في ملء الشاشة">
+          <button disabled={loadState !== 'loaded'} onClick={() => setRotating(!rotating)}><RotateCw size={17} /> {rotating ? 'إيقاف الدوران' : 'تدوير'}</button>
+          <button disabled={loadState !== 'loaded'} onClick={() => viewer.current?.zoom(1)}><Plus size={17} /> تكبير</button>
+          <button disabled={loadState !== 'loaded'} onClick={() => viewer.current?.zoom(-1)}><Minus size={17} /> تصغير</button>
+          <button disabled={loadState !== 'loaded'} onClick={reset}><RotateCcw size={17} /> إعادة ضبط</button>
+        </div>
+      </div>
+      {fullscreenError && <p className="inline-warning">تعذّر تفعيل ملء الشاشة في هذا المتصفح.</p>}
+      <div className="viewer-toolbar" aria-label="أدوات التحكم بالنموذج">
+        <div className="toolbar-label"><span className="toolbar-icon"><Move3D size={19} /></span><span><strong>تحكّم بالمشهد</strong><small>استكشف كما تشاء</small></span></div>
+        <div className="toolbar-actions">
+          <button disabled={loadState !== 'loaded'} onClick={() => setRotating(!rotating)} aria-pressed={rotating} title="تدوير تلقائي"><RotateCw size={17} /><span>{rotating ? 'إيقاف الدوران' : 'تدوير'}</span></button>
+          <button disabled={loadState !== 'loaded'} onClick={() => viewer.current?.zoom(1)} title="تكبير"><Plus size={18} /><span>تكبير</span></button>
+          <button disabled={loadState !== 'loaded'} onClick={() => viewer.current?.zoom(-1)} title="تصغير"><Minus size={18} /><span>تصغير</span></button>
+          <button disabled={loadState !== 'loaded'} onClick={reset} title="إعادة الضبط"><RotateCcw size={17} /><span>إعادة ضبط</span></button>
+          <button onClick={fullScreen} title="ملء الشاشة"><Expand size={17} /><span>ملء الشاشة</span></button>
+        </div>
+      </div>
+      <div className="viewer-note"><Info size={16} /><span>يظهر زر الواقع المعزز عند دعم الجهاز. يتطلب اتصالًا آمنًا، وقد يحتاج iOS إلى ملف USDZ. لم يُختبر الواقع المعزز على جهاز فعلي.</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>
+      {sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'يمكن تجربة الرابط على جهاز متوافق له صلاحية الوصول إلى هذه النسخة؛ لم يُختبر الوصول أو الواقع المعزز على جهاز فعلي.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
+    </div>
+
+    <div className="model-info">
+      <div className="info-overline"><span>بطاقة الاستكشاف</span><span>NO. {model.number}</span></div>
+      <h3>{model.name}</h3>
+      <button className="leopard-button" aria-expanded={showParts} onClick={() => setShowParts(!showParts)}>{showParts ? 'إخفاء معلومات الأجزاء' : 'إظهار معلومات الأجزاء'} <Eye size={16} /></button>
+      {showParts && <><p className="model-description">{model.description}</p><div className="label-row">{model.labels.map(label => <span key={label}>{label}</span>)}</div></>}
+      {(model.id === 'lizard' || model.id === 'fish' || model.id === 'forest' || model.id === 'leopard') && <div className="special-control"><span className="control-title"><Sparkles size={15} /> جرّب بنفسك</span>
+        {model.id === 'lizard' && <><p>قارن ظهور الضب على خلفيتين:</p><div className="choice-row"><button disabled={loadState !== 'loaded'} className={lizardBackground === 'sand' ? 'active' : ''} onClick={() => setLizardBackground('sand')}>رملية</button><button disabled={loadState !== 'loaded'} className={lizardBackground === 'contrast' ? 'active' : ''} onClick={() => setLizardBackground('contrast')}>متباينة</button></div></>}
+        {(model.id === 'fish' || model.id === 'forest') && <><p>غيّر إضاءة العارض العامة:</p><div className="choice-row"><button disabled={loadState !== 'loaded'} className={lighting === 'soft' ? 'active' : ''} onClick={() => setLighting('soft')}>إضاءة خافتة</button><button disabled={loadState !== 'loaded'} className={lighting === 'bright' ? 'active' : ''} onClick={() => setLighting('bright')}>إضاءة أوضح</button></div></>}
+        {model.id === 'forest' && <div className="choice-row view-choices"><button disabled={loadState !== 'loaded'} onClick={() => setView('top')}>من الأعلى</button><button disabled={loadState !== 'loaded'} onClick={() => setView('side')}>من الجانب</button></div>}
+        {model.id === 'leopard' && <><button className="leopard-button" onClick={() => setShowLeopardCard(!showLeopardCard)}>{showLeopardCard ? 'إخفاء البطاقة' : 'بطاقة مهدد بالانقراض'} <Eye size={16} /></button>{showLeopardCard && <div className="leopard-card"><strong>مهدد بالانقراض ≠ منقرض</strong><p>المهدد ما زال موجودًا لكنه معرض للاختفاء؛ المنقرض لم يعد له أفراد أحياء.</p></div>}</>}
+      </div>}
+      <div className="constraint"><Info size={15} /><p>{model.constraint}</p></div>
+      <div className="question-box"><div className="question-heading"><span><HelpCircle size={18} /> سؤال للتفكير</span><span>؟</span></div><div className="question-buttons"><button onClick={() => setQuestion(!question)}>{question ? 'إخفاء السؤال' : 'إظهار السؤال'}</button><button className="answer-button" onClick={() => setAnswer(!answer)}>{answer ? 'إخفاء الإجابة' : 'كشف الإجابة'}</button></div>{question && <p className="revealed-question">{model.question}</p>}{answer && <div className="revealed-answer"><strong><Check size={16} /> الإجابة المتوقعة</strong><p>{model.answer}</p></div>}</div>
+      {(question || answer) && <button className="close-reveals" onClick={() => { setQuestion(false); setAnswer(false); }}><X size={13} /> إخفاء الكل</button>}
+    </div>
+  </div>;
+}

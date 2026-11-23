@@ -168,7 +168,25 @@ function vitePluginPublicPlatformConfig(): Plugin {
   };
 }
 
-const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
+// USDZ is not recognized by the development server's MIME table. Set the
+// correct type only for real files, so SPA fallback HTML remains detectable.
+function vitePluginUsdzMime(): Plugin {
+  return {
+    name: "usdz-preview-mime",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const urlPath = (req.url || "").split("?")[0];
+        if (/^\/models\/[a-z0-9_-]+\.usdz$/i.test(urlPath)) {
+          const filename = path.join(PROJECT_ROOT, "client", "public", urlPath);
+          if (fs.existsSync(filename)) res.setHeader("Content-Type", "model/vnd.usdz+zip");
+        }
+        next();
+      });
+    },
+  };
+}
+
+const plugins = [vitePluginUsdzMime(), vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
   plugins,
