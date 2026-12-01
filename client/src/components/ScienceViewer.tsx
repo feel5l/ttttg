@@ -129,7 +129,7 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
     <div className="model-info">
       <div className="info-overline"><span>بطاقة الاستكشاف</span><span>NO. {model.number}</span></div>
       <h3>{model.name}</h3>
-      <button className="leopard-button" aria-expanded={showParts} onClick={() => setShowParts(!showParts)}>{showParts ? 'إخفاء معلومات الأجزاء' : 'إظهار معلومات الأجزاء'} <Eye size={16} /></button>
+      <button className="leopard-button" aria-expanded={showParts} onClick={() => setShowParts(!showParts)}>{showParts ? 'إخفاء الأجزاء والتسميات' : 'إظهار الأجزاء والتسميات'} <Eye size={16} /></button>
       {showParts && <><p className="model-description">{model.description}</p><div className="label-row">{model.labels.map(label => <span key={label}>{label}</span>)}</div></>}
       {(model.id === 'lizard' || model.id === 'fish' || model.id === 'forest' || model.id === 'leopard') && <div className="special-control"><span className="control-title"><Sparkles size={15} /> جرّب بنفسك</span>
         {model.id === 'lizard' && <><p>قارن ظهور الضب على خلفيتين:</p><div className="choice-row"><button disabled={loadState !== 'loaded'} className={lizardBackground === 'sand' ? 'active' : ''} onClick={() => setLizardBackground('sand')}>رملية</button><button disabled={loadState !== 'loaded'} className={lizardBackground === 'contrast' ? 'active' : ''} onClick={() => setLizardBackground('contrast')}>متباينة</button></div></>}

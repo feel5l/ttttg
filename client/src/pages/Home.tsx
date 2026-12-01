@@ -18,6 +18,9 @@ function Preview({ model }: { model: ScienceModel }) {
     {failed ? <div className="preview-placeholder" aria-label="المعاينة غير متاحة"><Box size={38} strokeWidth={1.2} /><span>المعاينة غير متاحة</span></div> : <img src={`/previews/${model.id}.png`} alt={`معاينة ${model.name}`} onError={() => setFailed(true)} />}
     <span className="preview-index">{modelSymbols[model.id]} / 09</span>
     <span className="preview-corner"><Rotate3D size={16} /> 3D</span>
+    <span className="preview-labels" aria-label={`تسميات توضيحية لصورة ${model.name}`}>
+      {model.labels.map(label => <span key={label}>{label}</span>)}
+    </span>
   </div>;
 }
 
