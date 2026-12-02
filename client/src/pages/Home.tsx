@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowLeft, BookOpen, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, BookOpen, Presentation, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles } from 'lucide-react';
 import { lessons, type ModelId, type ScienceModel } from '@/data/lessons';
 import ModelViewer from '@/components/ScienceViewer';
 import EnvironmentSimulation from '@/components/EnvironmentSimulation';
 import type { SimulationId } from '@/simulations/common';
+import { useTeacherMode } from '@/hooks/useTeacherMode';
 
 const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollution'];
 
@@ -25,6 +26,7 @@ function Preview({ model }: { model: ScienceModel }) {
 }
 
 export default function Home() {
+  const { teacher, toggle: toggleTeacher } = useTeacherMode();
   const requestedId = new URLSearchParams(window.location.search).get('model');
   const initialLesson = Math.max(0, lessons.findIndex(item => item.models.some(entry => entry.id === requestedId)));
   const initialModel = Math.max(0, lessons[initialLesson].models.findIndex(entry => entry.id === requestedId));
@@ -66,7 +68,10 @@ export default function Home() {
         <span><strong>مختبر العلوم</strong><small>ثلاثي الأبعاد</small></span>
       </a>
       <div className="header-note"><span className="header-dot" /> مساحة للتعلّم بالاكتشاف <span className="header-divider" /> الصف الثالث الابتدائي</div>
-      <a className="header-guide" href="#teacher-guide"><BookOpen size={17} /> دليل المعلم <ArrowDownLeft size={15} /></a>
+      <div className="header-tools">
+        {teacher && <a className="header-guide" href="#teacher-guide"><BookOpen size={17} /> دليل المعلم <ArrowDownLeft size={15} /></a>}
+        <button type="button" className={`teacher-toggle ${teacher ? 'active' : ''}`} aria-pressed={teacher} onClick={toggleTeacher}><Presentation size={17} /> {teacher ? 'وضع المعلم مفعّل' : 'وضع المعلم'}</button>
+      </div>
     </header>
 
     <div className="layout" id="top">
@@ -78,7 +83,7 @@ export default function Home() {
             <span className="lesson-number">{item.number}</span><span className="lesson-label"><small>الدرس {item.number}</small><strong>{item.shortTitle}</strong></span><ChevronLeft className="lesson-chevron" size={17} />
           </button>)}
         </nav>
-        <div className="sidebar-bottom"><div className="sidebar-illustration"><Compass size={30} strokeWidth={1.1} /><span>✳</span></div><strong>نتعلّم بالملاحظة</strong><p>انظر عن قرب، اسأل، ثم اكتشف الإجابة مع طلابك.</p><span className="side-caption">مغامرة علمية صغيرة كل يوم</span></div>
+        <div className="sidebar-bottom"><div className="sidebar-illustration"><Compass size={30} strokeWidth={1.1} /><span>✳</span></div><strong>نتعلّم بالملاحظة</strong><p>انظر عن قرب، اسأل، ثم اكتشف الإجابة.</p><span className="side-caption">مغامرة علمية صغيرة كل يوم</span></div>
       </aside>
 
       <main className="main-content">
@@ -101,11 +106,11 @@ export default function Home() {
 
         <section className="explore-section" id="viewer">
           <div className="explore-heading"><div><span className="section-kicker">مساحة الاستكشاف <span>/</span> النموذج {model.number}</span><h2>لنلقِ نظرة عن قرب.</h2></div><p><Rotate3D size={18} /> اسحب المجسم لتدويره واستكشفه من كل الجهات</p></div>
-          <ModelViewer key={`viewer-${model.id}`} model={model} />
-          {simulationIds.includes(model.id) && <EnvironmentSimulation key={`simulation-${model.id}`} id={model.id as SimulationId} />}
+          <ModelViewer key={`viewer-${model.id}`} model={model} teacher={teacher} />
+          {simulationIds.includes(model.id) && <EnvironmentSimulation key={`simulation-${model.id}`} id={model.id as SimulationId} teacher={teacher} />}
         </section>
 
-        <section className="teacher-section" id="teacher-guide">
+        {teacher && <section className="teacher-section" id="teacher-guide">
           <div className="teacher-heading"><div><span className="section-kicker">ملاحظات للمعلم <span>/</span> ٣ دقائق لكل نموذج</span><h2>رحلة قصيرة، تعلّم أعمق.</h2><p>تسلسل مرن لإشراك الطلاب في استكشاف «{model.name}».</p></div><span className="teacher-icon"><GraduationCap size={29} strokeWidth={1.4} /></span></div>
           <div className="timeline">
             <div className="timeline-step"><div><span>01</span><strong>التنبؤ</strong><em>٣٠ ثانية</em></div><p>اعرض النموذج دون تسميات واطرح سؤالًا.</p></div>
@@ -114,8 +119,8 @@ export default function Home() {
             <div className="timeline-step"><div><span>04</span><strong>التحقّق</strong><em>٣٠ ثانية</em></div><p>اكشف الإجابة، ثم اسأل: {model.application}</p></div>
           </div>
           <p className="teacher-footnote"><Lightbulb size={16} /> نحو ٩ دقائق للنماذج الثلاثة في كل درس، ويمكن تعديل الزمن حسب الحصة.</p>
-        </section>
-        <footer className="site-footer"><div><Sparkles size={16} /> صُمّم لفضول أكبر في كل حصة.</div><p>محتوى إثرائي مبسّط؛ لم تُرفق الدروس للتحقق من مطابقته للمنهج الرسمي.</p></footer>
+        </section>}
+        <footer className="site-footer"><div><Sparkles size={16} /> صُمّم لفضول أكبر في كل حصة.</div>{teacher && <p>محتوى إثرائي مبسّط؛ لم تُرفق الدروس للتحقق من مطابقته للمنهج الرسمي.</p>}</footer>
       </main>
     </div>
   </div>;
