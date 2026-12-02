@@ -6,7 +6,7 @@ import type { ScienceModel } from '@/data/lessons';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
-export default function ScienceViewer({ model }: { model: ScienceModel }) {
+export default function ScienceViewer({ model, teacher }: { model: ScienceModel; teacher: boolean }) {
   const viewer = useRef<ModelViewerElement | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -87,7 +87,8 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
     src: `/models/${model.id}.glb`,
     alt: `نموذج ثلاثي الأبعاد: ${model.name}`,
     'camera-controls': true,
-    'touch-action': 'none',
+    // pan-y keeps vertical page scrolling on phones; horizontal drags rotate the model.
+    'touch-action': 'pan-y',
     'interaction-prompt': 'none',
     'shadow-intensity': '0.8',
     'camera-orbit': '0deg 75deg 105%',
@@ -122,8 +123,8 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
           <button onClick={fullScreen} title="ملء الشاشة"><Expand size={17} /><span>ملء الشاشة</span></button>
         </div>
       </div>
-      <div className="viewer-note"><Info size={16} /><span>يظهر زر الواقع المعزز عند دعم الجهاز. يتطلب اتصالًا آمنًا، وقد يحتاج iOS إلى ملف USDZ. لم يُختبر الواقع المعزز على جهاز فعلي.</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>
-      {sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'يمكن تجربة الرابط على جهاز متوافق له صلاحية الوصول إلى هذه النسخة؛ لم يُختبر الوصول أو الواقع المعزز على جهاز فعلي.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
+      {teacher && <div className="viewer-note"><Info size={16} /><span>يظهر زر الواقع المعزز على الأجهزة الداعمة عبر رابط آمن (HTTPS)، ويستخدم iPhone ملف USDZ.</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>}
+      {teacher && sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'افتح هذا الرابط على جهاز آخر لعرض النموذج نفسه مباشرة.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
     </div>
 
     <div className="model-info">
@@ -137,7 +138,7 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
         {model.id === 'forest' && <div className="choice-row view-choices"><button disabled={loadState !== 'loaded'} onClick={() => setView('top')}>من الأعلى</button><button disabled={loadState !== 'loaded'} onClick={() => setView('side')}>من الجانب</button></div>}
         {model.id === 'leopard' && <><button className="leopard-button" onClick={() => setShowLeopardCard(!showLeopardCard)}>{showLeopardCard ? 'إخفاء البطاقة' : 'بطاقة مهدد بالانقراض'} <Eye size={16} /></button>{showLeopardCard && <div className="leopard-card"><strong>مهدد بالانقراض ≠ منقرض</strong><p>المهدد ما زال موجودًا لكنه معرض للاختفاء؛ المنقرض لم يعد له أفراد أحياء.</p></div>}</>}
       </div>}
-      <div className="constraint"><Info size={15} /><p>{model.constraint}</p></div>
+      {teacher && <div className="constraint"><Info size={15} /><p><strong>ملاحظة للمعلم:</strong> {model.constraint}</p></div>}
       <div className="question-box"><div className="question-heading"><span><HelpCircle size={18} /> سؤال للتفكير</span><span>؟</span></div><div className="question-buttons"><button onClick={() => setQuestion(!question)}>{question ? 'إخفاء السؤال' : 'إظهار السؤال'}</button><button className="answer-button" onClick={() => setAnswer(!answer)}>{answer ? 'إخفاء الإجابة' : 'كشف الإجابة'}</button></div>{question && <p className="revealed-question">{model.question}</p>}{answer && <div className="revealed-answer"><strong><Check size={16} /> الإجابة المتوقعة</strong><p>{model.answer}</p></div>}</div>
       {(question || answer) && <button className="close-reveals" onClick={() => { setQuestion(false); setAnswer(false); }}><X size={13} /> إخفاء الكل</button>}
     </div>

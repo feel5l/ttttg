@@ -136,7 +136,7 @@ const SimulationCanvas = forwardRef<CanvasHandle, CanvasProps>(function Simulati
   </div>;
 });
 
-export default function EnvironmentSimulation({ id }: { id: SimulationId }) {
+export default function EnvironmentSimulation({ id, teacher }: { id: SimulationId; teacher: boolean }) {
   const [state, setState] = useState<SimulationState>({ ...initialState });
   const [playing, setPlaying] = useState(false);
   const [waterMoving, setWaterMoving] = useState(true);
@@ -159,12 +159,12 @@ export default function EnvironmentSimulation({ id }: { id: SimulationId }) {
   const beforeState = { ...state, progress: 0 };
   const hasProgress = id === 'beaver' || id === 'roots' || id === 'drought';
 
-  return <section className="environment-simulation" dir="rtl" aria-label="محاكاة تخطيطية مستقلة">
+  return <section className="environment-simulation" dir="rtl" aria-label="مشهد تفاعلي لتوضيح الفكرة">
     <div className="simulation-heading">
-      <div><span className="simulation-kicker">استكشف الفكرة بالحركة</span><h3>محاكاة تخطيطية مستقلة</h3></div>
-      <span className="simulation-tag"><Rotate3D size={15} /> مشهد منفصل</span>
+      <div><span className="simulation-kicker">استكشف الفكرة بالحركة</span><h3>جرّب الفكرة بنفسك</h3></div>
+      <span className="simulation-tag"><Rotate3D size={15} /> مشهد تفاعلي</span>
     </div>
-    <p className="simulation-disclaimer"><Info size={18} /> <span>هذه أشكال مبسّطة منفصلة عن مجسم Meshy أعلاه، وليست قياسًا علميًا أو تمثيلًا لمدة زمنية حقيقية.</span></p>
+    {teacher && <p className="simulation-disclaimer"><Info size={18} /> <span><strong>ملاحظة للمعلم:</strong> هذه أشكال مبسّطة منفصلة عن المجسم أعلاه، وليست قياسًا علميًا أو تمثيلًا لمدة زمنية حقيقية.</span></p>}
     <p className="simulation-description">{sceneDescriptions[id]}</p>
     {id === 'drought' ? <div className="simulation-comparison">
       <div><strong>قبل الجفاف · ثابت</strong><SimulationCanvas ref={beforeCanvas} id={id} state={beforeState} label="مشهد ثابت قبل الجفاف" /></div>
