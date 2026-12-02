@@ -17,7 +17,23 @@ describe.each(models)('$id', model => {
   it('keeps the GLB at or under 3 MB', () => {
     expect(statSync(path.join(publicDir, `models/${model.id}.glb`)).size).toBeLessThanOrEqual(MAX_GLB_BYTES);
   });
+  it('has a short Arabic AR caption and Arabic hotspot labels', () => {
+    expect(model.arCaption).toMatch(/[\u0600-\u06FF]/);
+    expect(model.arCaption.length).toBeLessThanOrEqual(120);
+    expect(model.hotspots.length).toBeGreaterThan(0);
+    const ids = new Set<string>();
+    for (const spot of model.hotspots) {
+      expect(spot.label).toMatch(/[\u0600-\u06FF]/);
+      expect(spot.position.split(' ').map(Number).every(Number.isFinite)).toBe(true);
+      expect(ids.has(spot.id)).toBe(false);
+      ids.add(spot.id);
+    }
+  });
   it('has Arabic name, question and answer', () => {
     for (const text of [model.name, model.question, model.answer]) expect(text).toMatch(/[؀-ۿ]/);
   });
+});
+
+it('ships the Quick Look banner page', () => {
+  expect(existsSync(path.join(publicDir, 'ar-banner.html'))).toBe(true);
 });

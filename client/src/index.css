@@ -27,3 +27,15 @@
 .teacher-toggle.active{background:#217866;border-color:#217866;color:#fff}
 .constraint strong,.simulation-disclaimer strong{color:#5c6f60}
 @media(max-width:700px){.header-tools{gap:8px}.teacher-toggle{font-size:12px;padding:8px 10px}}
+
+/* Arabic labels pinned to model parts. Hidden until "show parts" is pressed,
+   always visible inside a WebXR AR session so students can read them in place. */
+.hotspot{display:none;position:relative;width:16px;height:16px;pointer-events:none}
+.labels-on .hotspot,model-viewer[ar-status="session-started"] .hotspot{display:block}
+.hotspot-dot{position:absolute;inset:0;border-radius:50%;background:#d7a742;border:3px solid #fff;box-shadow:0 1px 4px #0005}
+/* model-viewer centres the hotspot element on its 3D point, so only the dot sizes it;
+   the label hangs beside the dot without moving the anchor. */
+.hotspot-label{position:absolute;left:22px;top:50%;transform:translateY(-50%);background:#fffffff2;color:#1f3a31;border:1px solid #cfe0d2;border-radius:8px;padding:5px 10px;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px #0002}
+.ar-info{display:none}
+model-viewer[ar-status="session-started"] .ar-info{display:flex;flex-direction:column;gap:4px;position:absolute;bottom:24px;right:16px;left:16px;background:#ffffffee;border-radius:14px;padding:12px 16px;color:#1f3a31;direction:rtl;text-align:right}
+.ar-info strong{font-size:20px;font-weight:900}.ar-info span{font-size:16px;line-height:1.6;color:#3f5f52}

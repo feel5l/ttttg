@@ -6,6 +6,16 @@ import type { ScienceModel } from '@/data/lessons';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
+// iPhone/iPad AR (Quick Look) cannot show page elements, but it can show a small
+// custom HTML banner. The banner page only renders the two text values it gets.
+function quickLookSrc(model: ScienceModel) {
+  const banner = new URL('/ar-banner.html', window.location.origin);
+  banner.searchParams.set('t', model.name);
+  banner.searchParams.set('s', model.arCaption);
+  const params = new URLSearchParams({ custom: banner.toString(), customHeight: 'small' });
+  return `/models/${model.id}.usdz#${params.toString()}`;
+}
+
 export default function ScienceViewer({ model, teacher }: { model: ScienceModel; teacher: boolean }) {
   const viewer = useRef<ModelViewerElement | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
@@ -94,8 +104,19 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
     'camera-orbit': '0deg 75deg 105%',
     'ar': true,
     'ar-modes': hasUsdz ? 'webxr scene-viewer quick-look' : 'webxr scene-viewer',
-    ...(hasUsdz ? { 'ios-src': `/models/${model.id}.usdz` } : {}),
-  }, createElement('button', { slot: 'ar-button', className: 'ar-button' }, 'عرض في الواقع المعزز ↗'));
+    ...(hasUsdz ? { 'ios-src': quickLookSrc(model) } : {}),
+    // Labels follow the "show parts" button in the normal view, and are always on in AR.
+    className: showParts ? 'labels-on' : undefined,
+    // model-viewer places hotspots from the left edge; in an RTL page they drift off-screen.
+    dir: 'ltr',
+  },
+  createElement('button', { slot: 'ar-button', className: 'ar-button' }, 'عرض في الواقع المعزز ↗'),
+  ...model.hotspots.map(spot => createElement('div', {
+    key: spot.id, slot: `hotspot-${spot.id}`, className: 'hotspot',
+    'data-position': spot.position, 'data-normal': spot.normal,
+  }, createElement('span', { className: 'hotspot-dot', 'aria-hidden': true }), createElement('span', { className: 'hotspot-label', dir: 'rtl' }, spot.label))),
+  // Shown only during a WebXR AR session (Android), see .ar-info in index.css.
+  createElement('div', { className: 'ar-info', key: 'ar-info', dir: 'rtl' }, createElement('strong', null, model.name), createElement('span', null, model.arCaption)));
 
   return <div className="viewer-layout">
     <div className="viewer-main">
