@@ -2,7 +2,13 @@ export type ModelId =
   | 'camel' | 'lizard' | 'fish' | 'beaver' | 'roots' | 'forest' | 'drought' | 'pollution' | 'leopard'
   | 'earthquake' | 'volcano' | 'landslide' | 'magma' | 'lava' | 'earth-changes-summary'
   | 'ice-weathering' | 'root-weathering' | 'rock-fragments' | 'water-erosion' | 'wind-erosion' | 'deposition' | 'weathering-summary'
-  | 'soil-layers' | 'humus' | 'sandy-soil' | 'clay-soil' | 'agricultural-soil' | 'soil-summary';
+  | 'soil-layers' | 'humus' | 'sandy-soil' | 'clay-soil' | 'agricultural-soil' | 'soil-summary'
+  // ── الصف الخامس ──
+  | 'g5-bare-rocks' | 'g5-pioneer-species' | 'g5-grasses-shrubs' | 'g5-climax-community'
+  | 'g5-secondary-succession' | 'g5-tree-rings' | 'g5-beaver-dam' | 'g5-arabian-oryx'
+  | 'g5-earthquake' | 'g5-volcano' | 'g5-landslide' | 'g5-magma' | 'g5-lava' | 'g5-earth-summary'
+  | 'g5-ice-weather' | 'g5-root-weather' | 'g5-rock-frags' | 'g5-water-erosion' | 'g5-wind-erosion' | 'g5-deposition' | 'g5-weather-summary'
+  | 'g5-soil-layers' | 'g5-humus' | 'g5-sandy-soil' | 'g5-clay-soil' | 'g5-agri-soil' | 'g5-soil-summary';
 
 export interface ScienceModel {
   id: ModelId;
@@ -28,6 +34,7 @@ export interface Lesson {
   models: ScienceModel[];
   visualPackage?: string;
   visuals?: { src: string; title: string; alt: string }[];
+  grade?: string;
 }
 
 const visualConstraint = 'صورة تعليمية ثنائية الأبعاد مرفقة بالحزمة؛ ليست نموذجًا ثلاثي الأبعاد أو تجربة واقع معزز جاهزة. يمكن استخدامها للشرح أو كمرجع أولي للنمذجة.';
@@ -114,6 +121,94 @@ export const lessons: Lesson[] = [
       { id: 'clay-soil', number: '04', total: '06', assetType: 'model', previewSrc: '/previews/clay-soil.png', name: 'التربة الطينية', subtitle: 'حبيبات دقيقة', description: 'يوضح النموذج التربة الطينية بصورة مبسطة؛ حبيباتها دقيقة ويمكن مقارنتها بالتربة الرملية.', question: 'كيف تختلف التربة الطينية عن الرملية؟', answer: 'حبيبات التربة الطينية أدق وأكثر تقاربًا من حبيبات التربة الرملية.', application: 'ما أثر تقارب الحبيبات في حركة الماء؟', constraint: quality, labels: ['طين', 'حبيبات دقيقة', 'تقارب'] },
       { id: 'agricultural-soil', number: '05', total: '06', assetType: 'model', previewSrc: '/previews/agricultural-soil.png', name: 'التربة الزراعية', subtitle: 'تربة مناسبة للنبات', description: 'التربة الزراعية في النموذج تمثيل تعليمي يجمع فكرة التربة والمواد العضوية اللازمة لنمو النبات، وليست تحليلًا مخبريًا لنوع محدد.', question: 'ما الذي يساعد النبات على النمو في التربة؟', answer: 'تحتاج النباتات إلى تربة مناسبة وماء وضوء، وقد تفيد المواد العضوية في التربة.', application: 'ما المكونات التي يمكن ملاحظتها في نموذج التربة الزراعية؟', constraint: quality, labels: ['تربة', 'نبات', 'مواد عضوية'] },
       { id: 'soil-summary', number: '06', total: '06', assetType: 'model', previewSrc: '/previews/soil-summary.png', name: 'خلاصة أنواع التربة', subtitle: 'مقارنة تعليمية', description: 'مجسم مقارن يجمع طبقات التربة والدبال وأمثلة من أنواع التربة في مشهد واحد.', question: 'ما أوجه الاختلاف بين أنواع التربة؟', answer: 'تختلف في حجم الحبيبات وموادها وقدرتها على الاحتفاظ بالماء.', application: 'اختر نوع التربة الذي تريد مقارنته بالتربة الزراعية واذكر سببًا.', constraint: quality, labels: ['طبقات التربة', 'الدبال', 'أنواع التربة'] },
+    ],
+  },
+
+  // ══════════════════════════════════════════════════
+  //  الصف الخامس الابتدائي
+  // ══════════════════════════════════════════════════
+  {
+    number: '٨', title: 'التغيرات في الأنظمة البيئية', shortTitle: 'الأنظمة البيئية', grade: 'خامس',
+    description: 'نستكشف كيف تتغيّر الأنظمة البيئية بالتعاقب الطبيعي والإجراءات البشرية، ونتعرف على حلقات نمو الشجرة والمها العربي.',
+    visualPackage: 'lesson-g5-08',
+    visuals: [
+      { src: '/lessons/lesson-g5-08/infographic.png', title: 'ملخص بصري للدرس', alt: 'ملخص بصري عن التغيرات في الأنظمة البيئية' },
+      { src: '/lessons/lesson-g5-08/01_scene.png', title: 'المشهد ١ — اللغز في الوادي', alt: 'مشهد القصة المصورة الأول' },
+      { src: '/lessons/lesson-g5-08/02_scene.png', title: 'المشهد ٢ — رسالة من جذع شجرة', alt: 'مشهد القصة المصورة الثاني' },
+      { src: '/lessons/lesson-g5-08/03_scene.png', title: 'المشهد ٣ — بداية على صخور جرداء', alt: 'مشهد القصة المصورة الثالث' },
+      { src: '/lessons/lesson-g5-08/04_scene.png', title: 'المشهد ٤ — أول الزوار', alt: 'مشهد القصة المصورة الرابع' },
+      { src: '/lessons/lesson-g5-08/05_scene.png', title: 'المشهد ٥ — الأرض تتغير', alt: 'مشهد القصة المصورة الخامس' },
+      { src: '/lessons/lesson-g5-08/06_scene.png', title: 'المشهد ٦ — غابة ناضجة', alt: 'مشهد القصة المصورة السادس' },
+      { src: '/lessons/lesson-g5-08/07_scene.png', title: 'المشهد ٧ — عودة الحياة', alt: 'مشهد القصة المصورة السابع' },
+      { src: '/lessons/lesson-g5-08/08_scene.png', title: 'المشهد ٨ — قرار يحمي الحياة', alt: 'مشهد القصة المصورة الثامن' },
+    ],
+    models: [
+      { id: 'g5-bare-rocks', number: '01', total: '08', assetType: 'model', previewSrc: '/previews/g5-bare-rocks.png', name: 'الصخور الجرداء', subtitle: 'بداية التعاقب الطبيعي', description: 'الصخور الجرداء نقطة البداية في التعاقب الأولي؛ لا تربة ولا نبات. ببطء تستوطنها الأنواع الرائدة وتبدأ التربة في التكوّن.', question: 'لماذا لا تنمو النباتات مباشرة على الصخور الجرداء؟', answer: 'لأنه لا توجد تربة كافية أو مواد مغذية تدعم نموها في البداية.', application: 'ما المخلوق الأول الذي تتوقع أن يستوطن هذه الصخور؟', constraint: quality, labels: ['صخور', 'بداية التعاقب', 'لا تربة'] },
+      { id: 'g5-pioneer-species', number: '02', total: '08', assetType: 'model', previewSrc: '/previews/g5-pioneer-species.png', name: 'الأنواع الرائدة', subtitle: 'أول المستوطنين', description: 'الأنواع الرائدة كالأشنات والطحالب هي أول من يستوطن بيئة جديدة، وتساعد على تكوين طبقة رقيقة من التربة تهيئ المكان لمجيء نباتات أخرى.', question: 'ما دور الأنواع الرائدة في التعاقب الطبيعي؟', answer: 'تساعد على تكوين التربة وتهيئة البيئة لمجيء مخلوقات أكثر تعقيدًا.', application: 'لماذا لا تستطيع النباتات الكبيرة أن تكون الأنواع الرائدة؟', constraint: quality, labels: ['أشنات', 'طحالب', 'تكوين التربة'] },
+      { id: 'g5-grasses-shrubs', number: '03', total: '08', assetType: 'model', previewSrc: '/previews/g5-grasses-shrubs.png', name: 'الأعشاب والشجيرات', subtitle: 'مرحلة وسيطة في التعاقب', description: 'بعد توطّن الأنواع الرائدة وتكوّن التربة، تظهر الأعشاب والشجيرات في مرحلة وسيطة من التعاقب وتوفر غذاءً وموطنًا لحيوانات جديدة.', question: 'ما المرحلة التي تأتي بعد الأنواع الرائدة في التعاقب؟', answer: 'مرحلة الأعشاب والشجيرات ثم الأشجار الصغيرة.', application: 'ما الحيوانات التي قد تعيش في مرحلة الأعشاب والشجيرات؟', constraint: quality, labels: ['أعشاب', 'شجيرات', 'تعاقب وسطي'] },
+      { id: 'g5-climax-community', number: '04', total: '08', assetType: 'model', previewSrc: '/previews/g5-climax-community.png', name: 'مجتمع الذروة', subtitle: 'مرحلة الاستقرار', description: 'مجتمع الذروة المرحلة الأخيرة والمستقرة في التعاقب الطبيعي، حيث تعيش الكائنات في توازن نسبي ضمن بيئة ناضجة ومتنوعة.', question: 'ما المقصود بمجتمع الذروة؟', answer: 'مرحلة الاستقرار النسبي في التعاقب، حيث يظل المجتمع البيئي متوازنًا لفترات طويلة.', application: 'ما الذي قد يحدث إذا تعرّض مجتمع الذروة لاضطراب كبير؟', constraint: quality, labels: ['استقرار', 'توازن', 'نظام بيئي ناضج'] },
+      { id: 'g5-secondary-succession', number: '05', total: '08', assetType: 'model', previewSrc: '/previews/g5-secondary-succession.png', name: 'التعاقب الثانوي', subtitle: 'عودة الحياة بعد اضطراب', description: 'يحدث التعاقب الثانوي عندما يتعرض نظام بيئي لاضطراب جزئي كحريق أو قطع أشجار، فتعود الحياة أسرع من الأولي لأن التربة موجودة.', question: 'لماذا يكون التعاقب الثانوي أسرع من الأولي؟', answer: 'لأن التربة موجودة بالفعل، مما يساعد الكائنات على العودة بسرعة أكبر.', application: 'ما مثال على حدث يمكن أن يؤدي إلى تعاقب ثانوي؟', constraint: quality, labels: ['اضطراب', 'تربة موجودة', 'عودة أسرع'] },
+      { id: 'g5-tree-rings', number: '06', total: '08', assetType: 'model', previewSrc: '/previews/g5-tree-rings.png', name: 'حلقات نمو الشجرة', subtitle: 'سجل الزمن في الخشب', description: 'تتكون حلقة جديدة في جذع الشجرة كل عام في معظم أنواع الأشجار. عدد الحلقات يدل على عمر الشجرة، وسمكها يدل على ظروف النمو.', question: 'كيف يمكن معرفة عمر الشجرة من جذعها؟', answer: 'بعدّ عدد الحلقات الظاهرة في مقطعها؛ كل حلقة تمثل سنة واحدة عادةً.', application: 'ماذا قد تعني حلقة عريضة وأخرى ضيقة في السجل؟', constraint: quality, labels: ['حلقات الخشب', 'عمر الشجرة', 'ظروف النمو'] },
+      { id: 'g5-beaver-dam', number: '07', total: '08', assetType: 'model', previewSrc: '/previews/g5-beaver-dam.png', name: 'سد القندس', subtitle: 'مهندس البيئة', description: 'يبني القندس سدودًا من الأشجار والأغصان مغيّرًا مجرى الماء وموطنه، وخلق بيئة مائية جديدة تعيش فيها مخلوقات أخرى.', question: 'كيف يغير القندس بيئته ببناء السد؟', answer: 'يبطئ جريان الماء ويخلق بركة تصبح موطنًا لمخلوقات مائية متنوعة.', application: 'ما مخلوقات أخرى تستفيد من وجود سد القندس في البيئة؟', constraint: quality, labels: ['أشجار مقطوعة', 'سد', 'بركة ماء'] },
+      { id: 'g5-arabian-oryx', number: '08', total: '08', assetType: 'visual', previewSrc: '/previews/g5-arabian-oryx.png', name: 'المها العربي', subtitle: 'نجاح في إنقاذ نوع مهدد', description: 'المها العربي حيوان كان مهددًا بالانقراض في البرية، لكن برامج الحماية والتكاثر في الأسر أسهمت في إعادة أعداده بنجاح.', question: 'ما الذي يميز المها العربي في قصة حماية الحياة البرية؟', answer: 'انقرض في البرية ثم أُعيد توطينه بنجاح عبر برامج تكاثر منظمة في الأسر.', application: 'ما البرامج والإجراءات التي يمكن أن تساعد الأنواع المهددة؟', constraint: visualConstraint, labels: ['مهدد بالانقراض', 'إعادة توطين', 'حماية الحياة البرية'] },
+    ],
+  },
+  {
+    number: '٩', title: 'تغيرات الأرض الفجائية', shortTitle: 'تغيرات الأرض الفجائية', grade: 'خامس',
+    description: 'نستكشف الزلازل والبراكين والانهيارات الأرضية وفهم أسبابها وآثارها على سطح الأرض.',
+    visualPackage: 'lesson-g5-09',
+    visuals: [
+      { src: '/lessons/lesson-g5-09/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن تغيرات الأرض الفجائية للصف الخامس' },
+      { src: '/lessons/lesson-g5-09/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة' },
+      { src: '/lessons/lesson-g5-09/02_comic_page_2.png', title: 'القصة المصورة ٢', alt: 'الصفحة الثانية من القصة المصورة' },
+      { src: '/lessons/lesson-g5-09/03_science_visuals.png', title: 'الرسوم العلمية', alt: 'رسوم علمية للدرس' },
+    ],
+    models: [
+      { id: 'g5-earthquake', number: '01', total: '06', assetType: 'model', previewSrc: '/previews/g5-earthquake.png', name: 'الزلزال', subtitle: 'اهتزاز مفاجئ في القشرة الأرضية', description: 'الزلزال اهتزاز مفاجئ لصفائح القشرة الأرضية؛ يتولّد عنه موجات تنتشر عبر الأرض وقد تُحدث تشققات في السطح.', question: 'ما الذي يسبب حدوث الزلزال؟', answer: 'تحرك وتصادم صفائح القشرة الأرضية يُنتج قوى ضغط وشد تُفرز موجات زلزالية.', application: 'كيف يمكن للتغير المفاجئ في الأرض أن يؤثر في البيئة والمجتمعات؟', constraint: quality, labels: ['صفائح أرضية', 'موجات زلزالية', 'تشققات'] },
+      { id: 'g5-volcano', number: '02', total: '06', assetType: 'model', previewSrc: '/previews/g5-volcano.png', name: 'البركان', subtitle: 'فتحة تُفرز الصهارة', description: 'البركان فتحة أو شق في القشرة الأرضية تخرج منه الصهارة والغازات والرماد. يكشف النموذج المقطعي مسار الصهارة من الداخل.', question: 'ما الفرق بين الصهارة واللابة؟', answer: 'الصهارة صخور منصهرة داخل الأرض، واللابة هي الصهارة ذاتها بعد خروجها إلى السطح.', application: 'ما الآثار البيئية التي قد تخلّفها ثورة بركانية على البيئة المحيطة؟', constraint: quality, labels: ['فوهة البركان', 'صهارة', 'غازات وأبخرة'] },
+      { id: 'g5-landslide', number: '03', total: '06', assetType: 'model', previewSrc: '/previews/g5-landslide.png', name: 'الانهيار الأرضي', subtitle: 'حركة الكتل نحو الأسفل', description: 'الانهيار الأرضي حركة سريعة للكتل الصخرية والتربة نحو أسفل المنحدر بفعل الجاذبية، وقد يُحفزه المطر أو الزلزال أو ضعف التربة.', question: 'ما العوامل التي قد تزيد من خطر الانهيار الأرضي؟', answer: 'الأمطار الغزيرة وضعف التربة والهزات الزلزالية وقطع الغطاء النباتي.', application: 'كيف يمكن للنباتات أن تقلل من خطر الانهيار الأرضي على المنحدرات؟', constraint: quality, labels: ['منحدر', 'جاذبية', 'كتل صخرية'] },
+      { id: 'g5-magma', number: '04', total: '06', assetType: 'model', previewSrc: '/previews/g5-magma.png', name: 'الصهارة', subtitle: 'صخور منصهرة في باطن الأرض', description: 'الصهارة صخور منصهرة ذات حرارة عالية جدًا توجد في الوشاح ومناطق الصهر تحت القشرة. النموذج مقطع تعليمي مبسط.', question: 'أين توجد الصهارة في باطن الأرض؟', answer: 'تتكوّن الصهارة في الوشاح وفي مناطق تقابل الصفائح الأرضية، أسفل القشرة وعلى أعماق متفاوتة.', application: 'ما العلاقة بين الصهارة والنشاط البركاني والزلازل؟', constraint: quality, labels: ['باطن الأرض', 'وشاح', 'حرارة عالية'] },
+      { id: 'g5-lava', number: '05', total: '06', assetType: 'model', previewSrc: '/previews/g5-lava.png', name: 'اللابة', subtitle: 'صخور منصهرة على السطح', description: 'اللابة هي الصهارة بعد خروجها من فوهة البركان. تنتشر على السطح وتبرد تدريجيًا مكوّنةً صخورًا نارية جديدة.', question: 'ما الصخور التي تتكوّن من تبرد اللابة؟', answer: 'تتكوّن الصخور النارية كالبازلت والبمص، وتختلف خصائصها بحسب سرعة التبرد.', application: 'قارن بين اللابة المتدفقة والصخور الصلبة التي تتكوّن منها لاحقًا.', constraint: quality, labels: ['سطح الأرض', 'صخور نارية', 'تبرد وتصلب'] },
+      { id: 'g5-earth-summary', number: '06', total: '06', assetType: 'model', previewSrc: '/previews/g5-earth-summary.png', name: 'خلاصة تغيرات الأرض', subtitle: 'مقارنة بين الظواهر', description: 'مجسم مقارن يجمع أمثلة من تغيرات الأرض الفجائية في مشهد واحد لتسهيل المقارنة بين الزلزال والبركان والانهيار.', question: 'ما أوجه الاختلاف بين هذه التغيرات الثلاثة؟', answer: 'تختلف في مصدرها وشكلها وسرعتها وأثرها؛ لكنها تشترك في كونها تغيرات مفاجئة في سطح الأرض.', application: 'صنّف النماذج الثلاثة بحسب مصدرها: داخل الأرض أم سطحها.', constraint: quality, labels: ['زلزال', 'بركان', 'انهيار أرضي'] },
+    ],
+  },
+  {
+    number: '١٠', title: 'التجوية والتعرية', shortTitle: 'التجوية والتعرية', grade: 'خامس',
+    description: 'نفهم كيف تُفتّت قوى الطبيعة الصخور وتنقل موادها، ونميّز بين التجوية والتعرية والترسيب.',
+    visualPackage: 'lesson-g5-10',
+    visuals: [
+      { src: '/lessons/lesson-g5-10/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن التجوية والتعرية للصف الخامس' },
+      { src: '/lessons/lesson-g5-10/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة' },
+      { src: '/lessons/lesson-g5-10/02_comic_page_2.png', title: 'القصة المصورة ٢', alt: 'الصفحة الثانية من القصة المصورة' },
+      { src: '/lessons/lesson-g5-10/03_science_visuals.png', title: 'الرسوم العلمية', alt: 'رسوم علمية للدرس' },
+    ],
+    models: [
+      { id: 'g5-ice-weather', number: '01', total: '07', assetType: 'model', previewSrc: '/previews/g5-ice-weather.png', name: 'التجوية بالجليد', subtitle: 'تمدد الماء يفتت الصخور', description: 'يتمدد الماء عند تجمده داخل شقوق الصخور موليدًا ضغطًا يُسهم في توسيع الشق وتفتيت الصخر تدريجيًا.', question: 'كيف يُسهم الجليد في تجوية الصخور؟', answer: 'يتمدد الماء بنسبة 9% عند تجمده، فيضغط على جدران الشق ويساعد على توسيعه وكسر الصخر.', application: 'في أي المناطق المناخية يكون هذا النوع من التجوية أكثر شيوعًا؟', constraint: quality, labels: ['ماء', 'جليد', 'ضغط وتمدد'] },
+      { id: 'g5-root-weather', number: '02', total: '07', assetType: 'model', previewSrc: '/previews/g5-root-weather.png', name: 'التجوية بالجذور', subtitle: 'قوة النمو تكسر الصخر', description: 'تنمو جذور النباتات داخل شقوق الصخور، ومع نموها المتواصل تُنتج قوى ضغط جانبية قد تُسهم في توسيع الشق وتفتيت الصخر.', question: 'كيف تُسهم جذور الأشجار في تجوية الصخور؟', answer: 'تنمو الجذور داخل الشقوق وتضغط على جدرانها مع مرور الوقت فتُساعد على توسيعها.', application: 'قارن بين هذا النوع من التجوية والتجوية بالجليد من حيث الآلية.', constraint: quality, labels: ['جذر', 'شق الصخر', 'قوة النمو'] },
+      { id: 'g5-rock-frags', number: '03', total: '07', assetType: 'model', previewSrc: '/previews/g5-rock-frags.png', name: 'فتات الصخور', subtitle: 'ناتج عمليات التجوية', description: 'تُحوّل التجوية الصخور الكبيرة إلى قطع أصغر تُسمى فتات الصخور؛ وهي مادة أوّلية مهمة في تكوين التربة.', question: 'ما أهمية فتات الصخور في تكوين التربة؟', answer: 'يُمثل فتات الصخور المكوّن المعدني الأساسي في التربة الذي يختلط مع المواد العضوية.', application: 'ما العوامل التي تُسرّع تحوّل الصخور إلى فتات؟', constraint: quality, labels: ['تفتت', 'قطع صغيرة', 'مواد معدنية'] },
+      { id: 'g5-water-erosion', number: '04', total: '07', assetType: 'model', previewSrc: '/previews/g5-water-erosion.png', name: 'التعرية بالماء', subtitle: 'الماء الجاري ينقل الفتات', description: 'تُنقل المياه الجارية فتات الصخور والتربة من مكان إلى آخر مُشكّلةً أوديةً وسهولًا ودلتاوات عند مصبّات الأنهار.', question: 'كيف تُشكّل المياه ملامح سطح الأرض عبر الزمن؟', answer: 'تعري المياه التربة والصخور وتنقل الفتات، فتُشكّل أوديةً وتُرسّب المواد في أماكن أخرى مكوّنةً سهولًا وجزرًا.', application: 'ما الملامح الجغرافية التي تنتج عن التعرية بالماء؟', constraint: quality, labels: ['ماء جارٍ', 'وادٍ', 'نقل التربة'] },
+      { id: 'g5-wind-erosion', number: '05', total: '07', assetType: 'model', previewSrc: '/previews/g5-wind-erosion.png', name: 'التعرية بالرياح', subtitle: 'الرياح تنقل الفتات الخفيف', description: 'تحمل الرياح حبيبات التربة الخفيفة وفتات الصخور وتنقلها لمسافات بعيدة، مكوّنةً كثبانًا رملية أو مترسِّبةً في مناطق أخرى.', question: 'ما الظاهرة التي تُنتجها الرياح حين تُرسّب ما تحمله من رمال؟', answer: 'تُكوّن الكثبان الرملية وتُشكّل سطح الصحاري والمناطق الجافة.', application: 'ما العلاقة بين الغطاء النباتي وخطر التعرية بالرياح؟', constraint: quality, labels: ['رياح', 'حبيبات خفيفة', 'كثبان رملية'] },
+      { id: 'g5-deposition', number: '06', total: '07', assetType: 'model', previewSrc: '/previews/g5-deposition.png', name: 'الترسيب', subtitle: 'استقرار الفتات في مكان جديد', description: 'عندما تضعف قوة النقل ـ ماءً أو هواءً ـ يترسّب الفتات المحمول مُكوّنًا طبقات جديدة قد تُشكّل أرضًا خصبة أو تضاريس جديدة.', question: 'كيف تُسهم عمليات الترسيب في تكوين التربة الخصبة؟', answer: 'تترسّب المواد المعدنية والعضوية في مناطق السهول والمصبّات، فتُكوّن طبقات تربة خصبة صالحة للزراعة.', application: 'أين تتوقع أن يتجمع أكبر قدر من الرسوبيات في مجرى نهر؟', constraint: quality, labels: ['ترسيب', 'فتات منقول', 'تكوين طبقات'] },
+      { id: 'g5-weather-summary', number: '07', total: '07', assetType: 'model', previewSrc: '/previews/g5-weather-summary.png', name: 'خلاصة التجوية والتعرية', subtitle: 'من التفتت إلى الترسيب', description: 'مجسم مقارن يوضح تسلسل التجوية ثم التعرية ثم الترسيب في مشهد تعليمي واحد.', question: 'ما الترتيب المنطقي للعمليات الثلاث: التجوية والتعرية والترسيب؟', answer: 'تبدأ التجوية بتفتيت الصخور، ثم تنقل التعرية الفتات، ثم يستقر الفتات بالترسيب.', application: 'تتبع مسار حبة رمل من جانب جبل حتى استقرارها.', constraint: quality, labels: ['تجوية', 'تعرية', 'ترسيب'] },
+    ],
+  },
+  {
+    number: '١١', title: 'التربة', shortTitle: 'التربة', grade: 'خامس',
+    description: 'نستكشف طبقات التربة ومكوناتها وأنواعها وعلاقتها بالزراعة والحياة.',
+    visualPackage: 'lesson-g5-11',
+    visuals: [
+      { src: '/lessons/lesson-g5-11/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن التربة للصف الخامس' },
+      { src: '/lessons/lesson-g5-11/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة' },
+      { src: '/lessons/lesson-g5-11/02_comic_page_2.png', title: 'القصة المصورة ٢', alt: 'الصفحة الثانية من القصة المصورة' },
+      { src: '/lessons/lesson-g5-11/03_science_visuals.png', title: 'الرسوم العلمية', alt: 'رسوم علمية للدرس' },
+    ],
+    models: [
+      { id: 'g5-soil-layers', number: '01', total: '06', assetType: 'model', previewSrc: '/previews/g5-soil-layers.png', name: 'طبقات التربة', subtitle: 'تركيب التربة عموديًا', description: 'تتدرج طبقات التربة من الأفق العلوي الغني بالمواد العضوية إلى طبقة تحت السطح ثم الصخر الأم. لكل طبقة خصائص مختلفة.', question: 'ما أهمية الأفق العلوي في الزراعة؟', answer: 'يحتوي على أعلى تركيز من المواد العضوية والكائنات الحية، ويوفر المغذيات اللازمة للنبات.', application: 'قارن بين خصائص كل طبقة من حيث اللون والتركيب والمواد.', constraint: quality, labels: ['أفق علوي', 'طبقة تحت السطح', 'صخر أم'] },
+      { id: 'g5-humus', number: '02', total: '06', assetType: 'model', previewSrc: '/previews/g5-humus.png', name: 'الدبال', subtitle: 'المادة العضوية المتحللة', description: 'الدبال مادة داكنة غنية تتكون من بقايا النباتات والحيوانات المتحللة؛ يُحسّن بنية التربة ويحتفظ بالرطوبة ويوفر مغذيات للنباتات.', question: 'ما الفوائد التي يقدمها الدبال للتربة والنباتات؟', answer: 'يُحسّن بنية التربة ويزيد قدرتها على الاحتفاظ بالماء ويمد النباتات بالمغذيات الأساسية.', application: 'كيف تُسهم إعادة تدوير بقايا النباتات في تعزيز خصوبة التربة؟', constraint: quality, labels: ['مواد عضوية', 'تحلل', 'خصوبة التربة'] },
+      { id: 'g5-sandy-soil', number: '03', total: '06', assetType: 'model', previewSrc: '/previews/g5-sandy-soil.png', name: 'التربة الرملية', subtitle: 'حبيبات خشنة ومسامية', description: 'تتميز التربة الرملية بحبيبات أكبر نسبيًا تترك مسامات واسعة، مما يجعلها تسمح بمرور الماء بسرعة وتحتفظ بكمية أقل من الرطوبة.', question: 'لماذا تجف التربة الرملية سريعًا؟', answer: 'لأن حبيباتها الكبيرة تترك مسافات واسعة بينها تسمح للماء بالتسرب بسرعة.', application: 'ما نوع النباتات الذي يناسب التربة الرملية؟', constraint: quality, labels: ['حبيبات كبيرة', 'مسامية', 'تصريف سريع'] },
+      { id: 'g5-clay-soil', number: '04', total: '06', assetType: 'model', previewSrc: '/previews/g5-clay-soil.png', name: 'التربة الطينية', subtitle: 'حبيبات دقيقة تحتجز الماء', description: 'تتميز التربة الطينية بحبيبات دقيقة جدًا تترك مسافات ضيقة بينها، فتحتفظ بالماء مدة أطول وقد تُصبح صلبة عند الجفاف.', question: 'ما التحدي الذي يواجه المزارع عند استخدام التربة الطينية؟', answer: 'تتسمّط عند الجفاف وتُصبح طريّة جدًا عند الابتلال، كما قد تُعيق تصريف الماء وتهوية الجذور.', application: 'كيف يمكن تحسين خصائص التربة الطينية للزراعة؟', constraint: quality, labels: ['حبيبات دقيقة', 'احتجاز الماء', 'تسمّط'] },
+      { id: 'g5-agri-soil', number: '05', total: '06', assetType: 'model', previewSrc: '/previews/g5-agri-soil.png', name: 'التربة الزراعية', subtitle: 'مزيج مثالي للنبات', description: 'التربة الزراعية الجيدة مزيج متوازن من الرمل والطين والسلت والدبال، توازن بين التصريف والاحتفاظ بالرطوبة وتوفر المغذيات.', question: 'ما المكونات التي تجعل التربة الزراعية مثالية للزراعة؟', answer: 'مزيج متوازن من حبيبات الرمل والطين والمواد العضوية يوفر البنية والرطوبة والمغذيات اللازمة.', application: 'كيف يمكن تحسين تربة حديقة لزيادة إنتاجيتها؟', constraint: quality, labels: ['مزيج متوازن', 'رطوبة', 'مغذيات'] },
+      { id: 'g5-soil-summary', number: '06', total: '06', assetType: 'model', previewSrc: '/previews/g5-soil-summary.png', name: 'خلاصة أنواع التربة', subtitle: 'مقارنة شاملة', description: 'مجسم مقارن يجمع طبقات التربة والدبال وأنواع التربة الرئيسية في مشهد تعليمي واحد لتسهيل المقارنة.', question: 'كيف تؤثر خصائص التربة في مدى صلاحيتها للزراعة؟', answer: 'تُحدد الخصائص كحجم الحبيبات ونسبة المواد العضوية والتصريف مدى ملاءمة التربة لأنواع النباتات المختلفة.', application: 'قارن بين نوعين من التربة وحدد أيهما أنسب لزراعة الخضروات.', constraint: quality, labels: ['أنواع التربة', 'مقارنة', 'خصوبة'] },
     ],
   },
 ];

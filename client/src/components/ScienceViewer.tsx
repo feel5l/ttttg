@@ -107,7 +107,7 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
   return <div className="viewer-layout">
     <div className="viewer-main">
       <div className={`viewer-stage ${model.id === 'lizard' && lizardBackground === 'contrast' ? 'stage-contrast' : ''} ${model.id === 'fish' ? 'stage-ocean' : ''}`} ref={stage}>
-        <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / 09</span></div>
+        <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / {model.total ?? '09'}</span></div>
         <div className={`model-canvas ${model.assetType === 'visual' ? 'visual-canvas' : ''}`}>
           {model.assetType === 'visual' ? <figure className="visual-reference"><img src={model.previewSrc} alt={`مرجع بصري: ${model.name}`} /><figcaption>مرجع بصري ثنائي الأبعاد — ليس نموذجًا ثلاثي الأبعاد</figcaption></figure> : modelElement}
         </div>

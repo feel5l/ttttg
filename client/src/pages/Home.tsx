@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowLeft, BookOpen, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles, X } from 'lucide-react';
+import { Fragment } from 'react';
 import { lessons, type ModelId, type ScienceModel } from '@/data/lessons';
 import ModelViewer from '@/components/ScienceViewer';
 import EnvironmentSimulation from '@/components/EnvironmentSimulation';
@@ -13,6 +14,12 @@ const modelSymbols: Record<ModelId, string> = {
   earthquake: '01', volcano: '02', landslide: '03', magma: '04', lava: '05',
   'ice-weathering': '01', 'root-weathering': '02', 'rock-fragments': '03', 'water-erosion': '04', 'wind-erosion': '05', deposition: '06',
   'soil-layers': '01', humus: '02', 'sandy-soil': '03', 'clay-soil': '04', 'agricultural-soil': '05', 'earth-changes-summary': '06', 'weathering-summary': '07', 'soil-summary': '06',
+  // ── الصف الخامس ──
+  'g5-bare-rocks': '01', 'g5-pioneer-species': '02', 'g5-grasses-shrubs': '03', 'g5-climax-community': '04',
+  'g5-secondary-succession': '05', 'g5-tree-rings': '06', 'g5-beaver-dam': '07', 'g5-arabian-oryx': '08',
+  'g5-earthquake': '01', 'g5-volcano': '02', 'g5-landslide': '03', 'g5-magma': '04', 'g5-lava': '05', 'g5-earth-summary': '06',
+  'g5-ice-weather': '01', 'g5-root-weather': '02', 'g5-rock-frags': '03', 'g5-water-erosion': '04', 'g5-wind-erosion': '05', 'g5-deposition': '06', 'g5-weather-summary': '07',
+  'g5-soil-layers': '01', 'g5-humus': '02', 'g5-sandy-soil': '03', 'g5-clay-soil': '04', 'g5-agri-soil': '05', 'g5-soil-summary': '06',
 };
 
 function Preview({ model }: { model: ScienceModel }) {
@@ -76,12 +83,19 @@ export default function Home() {
 
     <div className="layout" id="top">
       <aside className="sidebar" aria-label="الدروس">
-        <div className="sidebar-heading"><span>مكتبة الدروس</span><span>03</span></div>
+        <div className="sidebar-heading"><span>مكتبة الدروس</span><span>٠٢</span></div>
         <p className="sidebar-intro">اختر درسًا لتبدأ رحلة الاستكشاف.</p>
         <nav className="lesson-nav">
-          {lessons.map((item, index) => <button key={item.number} className={`lesson-link ${index === lessonIndex ? 'active' : ''}`} onClick={() => chooseLesson(index)} aria-current={index === lessonIndex ? 'page' : undefined}>
-            <span className="lesson-number">{item.number}</span><span className="lesson-label"><small>الدرس {item.number}</small><strong>{item.shortTitle}</strong></span><ChevronLeft className="lesson-chevron" size={17} />
-          </button>)}
+          {lessons.map((item, index) => <Fragment key={`${item.grade ?? 'g3'}-${item.number}`}>
+            {(index === 0 || item.grade !== lessons[index - 1].grade) && (
+              <div className="grade-divider">{item.grade ? `الصف ال${item.grade}` : 'الصف الثالث'}</div>
+            )}
+            <button className={`lesson-link ${index === lessonIndex ? 'active' : ''}`} onClick={() => chooseLesson(index)} aria-current={index === lessonIndex ? 'page' : undefined}>
+              <span className="lesson-number">{item.number}</span>
+              <span className="lesson-label"><small>الدرس {item.number}</small><strong>{item.shortTitle}</strong></span>
+              <ChevronLeft className="lesson-chevron" size={17} />
+            </button>
+          </Fragment>)}
         </nav>
         <div className="sidebar-bottom"><div className="sidebar-illustration"><Compass size={30} strokeWidth={1.1} /><span>✳</span></div><strong>نتعلّم بالملاحظة</strong><p>انظر عن قرب، اسأل، ثم اكتشف الإجابة مع طلابك.</p><span className="side-caption">مغامرة علمية صغيرة كل يوم</span></div>
       </aside>
@@ -95,7 +109,7 @@ export default function Home() {
 
         <section className="collection" id="models">
           <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>{lesson.visualPackage ? 'أصول بصرية' : 'نماذج الدرس'}</span><strong>{String(lesson.models.length).padStart(2, '٠')} <small>/ {String(lesson.models.length).padStart(2, '٠')}</small></strong></div></div>
-          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={item.number} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>الدرس {item.number}</button>)}</div>
+          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={`${item.grade ?? 'g3'}-${item.number}`} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>{item.grade ? `خ${item.grade[0]}` : ''} {item.number}</button>)}</div>
           <div className="model-grid">
             {lesson.models.map((item, index) => <button key={item.id} className={`model-card ${index === modelIndex ? 'selected' : ''}`} onClick={() => chooseModel(index)} aria-pressed={index === modelIndex}>
               <Preview model={item} />
