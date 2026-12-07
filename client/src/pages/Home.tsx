@@ -43,8 +43,16 @@ export default function Home() {
   const [lessonIndex, setLessonIndex] = useState(initialLesson);
   const [modelIndex, setModelIndex] = useState(initialModel);
   const [activeVisual, setActiveVisual] = useState<LessonVisual | null>(null);
+  const [activeGrade, setActiveGrade] = useState<'ثالث' | 'خامس'>(() =>
+    lessons[initialLesson]?.grade === 'خامس' ? 'خامس' : 'ثالث'
+  );
   const lesson = lessons[lessonIndex];
   const model = lesson.models[modelIndex];
+
+  // الدروس المصفّاة حسب الصف النشط مع الحفاظ على الفهرس الأصلي
+  const gradeLessons = lessons
+    .map((l, i) => ({ lesson: l, fullIdx: i }))
+    .filter(({ lesson: l }) => activeGrade === 'خامس' ? l.grade === 'خامس' : l.grade !== 'خامس');
 
   const updateModelUrl = (id: ModelId) => {
     if (id === model.id) return;
@@ -66,6 +74,12 @@ export default function Home() {
     return () => window.removeEventListener('popstate', syncFromUrl);
   }, []);
   const chooseLesson = (index: number) => { setLessonIndex(index); setModelIndex(0); updateModelUrl(lessons[index].models[0].id); };
+  const switchGrade = (g: 'ثالث' | 'خامس') => {
+    if (g === activeGrade) return;
+    setActiveGrade(g);
+    const firstIdx = lessons.findIndex(l => g === 'خامس' ? l.grade === 'خامس' : l.grade !== 'خامس');
+    if (firstIdx >= 0) { setLessonIndex(firstIdx); setModelIndex(0); updateModelUrl(lessons[firstIdx].models[0].id); }
+  };
   const chooseModel = (index: number) => {
     setModelIndex(index);
     updateModelUrl(lesson.models[index].id);
@@ -85,18 +99,24 @@ export default function Home() {
     <div className="layout" id="top">
       <aside className="sidebar" aria-label="الدروس">
         <div className="sidebar-heading"><span>مكتبة الدروس</span><span>٠٢</span></div>
+        {/* ── تبويبا الصفوف ── */}
+        <div className="grade-tabs" role="tablist" aria-label="اختيار الصف الدراسي">
+          <button role="tab" aria-selected={activeGrade === 'ثالث'} className={`grade-tab ${activeGrade === 'ثالث' ? 'active' : ''}`} onClick={() => switchGrade('ثالث')}>
+            <span className="grade-tab-num">٣</span>الصف الثالث
+          </button>
+          <button role="tab" aria-selected={activeGrade === 'خامس'} className={`grade-tab ${activeGrade === 'خامس' ? 'active' : ''}`} onClick={() => switchGrade('خامس')}>
+            <span className="grade-tab-num">٥</span>الصف الخامس
+          </button>
+        </div>
         <p className="sidebar-intro">اختر درسًا لتبدأ رحلة الاستكشاف.</p>
-        <nav className="lesson-nav">
-          {lessons.map((item, index) => <Fragment key={`${item.grade ?? 'g3'}-${item.number}`}>
-            {(index === 0 || item.grade !== lessons[index - 1].grade) && (
-              <div className="grade-divider">{item.grade ? `الصف ال${item.grade}` : 'الصف الثالث'}</div>
-            )}
-            <button className={`lesson-link ${index === lessonIndex ? 'active' : ''}`} onClick={() => chooseLesson(index)} aria-current={index === lessonIndex ? 'page' : undefined}>
+        <nav className="lesson-nav" role="tabpanel">
+          {gradeLessons.map(({ lesson: item, fullIdx }) => (
+            <button key={`${item.grade ?? 'g3'}-${item.number}`} className={`lesson-link ${fullIdx === lessonIndex ? 'active' : ''}`} onClick={() => chooseLesson(fullIdx)} aria-current={fullIdx === lessonIndex ? 'page' : undefined}>
               <span className="lesson-number">{item.number}</span>
               <span className="lesson-label"><small>الدرس {item.number}</small><strong>{item.shortTitle}</strong></span>
               <ChevronLeft className="lesson-chevron" size={17} />
             </button>
-          </Fragment>)}
+          ))}
         </nav>
         <div className="sidebar-bottom"><div className="sidebar-illustration"><Compass size={30} strokeWidth={1.1} /><span>✳</span></div><strong>نتعلّم بالملاحظة</strong><p>انظر عن قرب، اسأل، ثم اكتشف الإجابة مع طلابك.</p><span className="side-caption">مغامرة علمية صغيرة كل يوم</span></div>
       </aside>
@@ -110,7 +130,16 @@ export default function Home() {
 
         <section className="collection" id="models">
           <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>{lesson.visualPackage ? 'أصول بصرية' : 'نماذج الدرس'}</span><strong>{String(lesson.models.length).padStart(2, '٠')} <small>/ {String(lesson.models.length).padStart(2, '٠')}</small></strong></div></div>
-          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={`${item.grade ?? 'g3'}-${item.number}`} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>{item.grade === 'خامس' ? <span className="mobile-g5-badge">خ٥</span> : null}الدرس {item.number}</button>)}</div>
+          {/* ── تبويبا الصفوف (موبايل) ── */}
+          <div className="mobile-grade-tabs" role="tablist" aria-label="اختيار الصف">
+            <button role="tab" aria-selected={activeGrade === 'ثالث'} className={`mobile-grade-tab ${activeGrade === 'ثالث' ? 'active' : ''}`} onClick={() => switchGrade('ثالث')}><span>٣</span> الصف الثالث</button>
+            <button role="tab" aria-selected={activeGrade === 'خامس'} className={`mobile-grade-tab ${activeGrade === 'خامس' ? 'active' : ''}`} onClick={() => switchGrade('خامس')}><span>٥</span> الصف الخامس</button>
+          </div>
+          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">
+            {gradeLessons.map(({ lesson: item, fullIdx }) => (
+              <button key={`${item.grade ?? 'g3'}-${item.number}`} className={fullIdx === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(fullIdx)}>الدرس {item.number}</button>
+            ))}
+          </div>
           <div className="model-grid">
             {lesson.models.map((item, index) => <button key={item.id} className={`model-card ${index === modelIndex ? 'selected' : ''}`} onClick={() => chooseModel(index)} aria-pressed={index === modelIndex}>
               <Preview model={item} />

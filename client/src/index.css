@@ -55,3 +55,21 @@
 .viewer-stage:fullscreen .fullscreen-tools{position:absolute;z-index:3;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
 .fullscreen-tools button{display:flex;align-items:center;gap:5px;padding:9px 12px;border:1px solid #d4e5d5;background:#ffffffec;color:#4a7b62;border-radius:7px;font-size:13px;font-weight:800}
 @media(max-width:700px){.viewer-stage:fullscreen .fullscreen-tools{bottom:65px;width:90%}.fullscreen-tools button{padding:8px;font-size:11px}}
+
+/* ── Grade Tabs (Sidebar) ── */
+.grade-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 4px;padding:0 2px}
+.grade-tab{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border-radius:9px;font-size:12px;font-weight:800;color:#7b9185;background:#f2f5ef;border:1.5px solid transparent;transition:all .18s;white-space:nowrap}
+.grade-tab:hover{background:#e7f2eb;color:#1f6a59}
+.grade-tab.active{background:#1f7060;color:#fff;border-color:#1b6454;box-shadow:0 3px 10px #1f706030}
+.grade-tab-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:13px;font-weight:900;background:#ffffff30;line-height:1}
+.grade-tab:not(.active) .grade-tab-num{background:#e2eee8;color:#3a7060}
+
+/* ── Grade Tabs (Mobile) ── */
+.mobile-grade-tabs{display:none}
+@media(max-width:900px){
+  .mobile-grade-tabs{display:flex;gap:8px;margin-top:18px;margin-bottom:4px}
+  .mobile-grade-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 10px;border-radius:9px;font-size:13px;font-weight:800;color:#6a847a;background:#fff;border:1.5px solid #e2ebe0;transition:all .18s;white-space:nowrap}
+  .mobile-grade-tab span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:14px;font-weight:900;background:#e8f0eb;color:#3a7060}
+  .mobile-grade-tab.active{background:#1f7060;color:#fff;border-color:#1b6454;box-shadow:0 3px 12px #1f706035}
+  .mobile-grade-tab.active span{background:#ffffff25;color:#fff}
+}
