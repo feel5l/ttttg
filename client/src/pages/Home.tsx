@@ -11,7 +11,7 @@ const modelSymbols: Record<ModelId, string> = {
   camel: '01', lizard: '02', fish: '03', beaver: '04', roots: '05', forest: '06', drought: '07', pollution: '08', leopard: '09',
   earthquake: '01', volcano: '02', landslide: '03', magma: '04', lava: '05',
   'ice-weathering': '01', 'root-weathering': '02', 'rock-fragments': '03', 'water-erosion': '04', 'wind-erosion': '05', deposition: '06',
-  'soil-layers': '01', humus: '02', 'sandy-soil': '03', 'clay-soil': '04', 'agricultural-soil': '05',
+  'soil-layers': '01', humus: '02', 'sandy-soil': '03', 'clay-soil': '04', 'agricultural-soil': '05', 'earth-changes-summary': '06', 'weathering-summary': '07', 'soil-summary': '06',
 };
 
 function Preview({ model }: { model: ScienceModel }) {
