@@ -9,15 +9,18 @@ const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollu
 
 const modelSymbols: Record<ModelId, string> = {
   camel: '01', lizard: '02', fish: '03', beaver: '04', roots: '05', forest: '06', drought: '07', pollution: '08', leopard: '09',
+  earthquake: '01', volcano: '02', landslide: '03', magma: '04', lava: '05',
+  'ice-weathering': '01', 'root-weathering': '02', 'rock-fragments': '03', 'water-erosion': '04', 'wind-erosion': '05', deposition: '06',
+  'soil-layers': '01', humus: '02', 'sandy-soil': '03', 'clay-soil': '04', 'agricultural-soil': '05',
 };
 
 function Preview({ model }: { model: ScienceModel }) {
   const [failed, setFailed] = useState(false);
   return <div className={`preview preview-${model.id}`}>
     <span className="preview-orbit orbit-one" /><span className="preview-orbit orbit-two" />
-    {failed ? <div className="preview-placeholder" aria-label="المعاينة غير متاحة"><Box size={38} strokeWidth={1.2} /><span>المعاينة غير متاحة</span></div> : <img src={`/previews/${model.id}.png`} alt={`معاينة ${model.name}`} onError={() => setFailed(true)} />}
-    <span className="preview-index">{modelSymbols[model.id]} / 09</span>
-    <span className="preview-corner"><Rotate3D size={16} /> 3D</span>
+    {failed ? <div className="preview-placeholder" aria-label="المعاينة غير متاحة"><Box size={38} strokeWidth={1.2} /><span>المعاينة غير متاحة</span></div> : <img src={model.previewSrc || `/previews/${model.id}.png`} alt={`معاينة ${model.name}`} onError={() => setFailed(true)} />}
+    <span className="preview-index">{modelSymbols[model.id]} / {model.total || '09'}</span>
+    <span className="preview-corner"><Rotate3D size={16} /> {model.assetType === 'visual' ? 'مرجع' : '3D'}</span>
     <span className="preview-labels" aria-label={`تسميات توضيحية لصورة ${model.name}`}>
       {model.labels.map(label => <span key={label}>{label}</span>)}
     </span>
@@ -89,7 +92,7 @@ export default function Home() {
         </section>
 
         <section className="collection" id="models">
-          <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>نماذج الدرس</span><strong>٠٣ <small>/ ٠٣</small></strong></div></div>
+          <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>{lesson.visualPackage ? 'أصول بصرية' : 'نماذج الدرس'}</span><strong>{String(lesson.models.length).padStart(2, '٠')} <small>/ {String(lesson.models.length).padStart(2, '٠')}</small></strong></div></div>
           <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={item.number} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>الدرس {item.number}</button>)}</div>
           <div className="model-grid">
             {lesson.models.map((item, index) => <button key={item.id} className={`model-card ${index === modelIndex ? 'selected' : ''}`} onClick={() => chooseModel(index)} aria-pressed={index === modelIndex}>
@@ -97,6 +100,10 @@ export default function Home() {
               <span className="model-card-body"><span className="model-overline">النموذج {item.number} <span>•</span> {item.subtitle}</span><span className="model-card-title">{item.name}<span className="card-arrow"><ArrowLeft size={17} /></span></span><span className="model-card-action">استكشف النموذج <ArrowLeft size={14} /></span></span>
             </button>)}
           </div>
+          {lesson.visuals && <section className="lesson-gallery" aria-label={`الصور التعليمية للدرس ${lesson.number}`}>
+            <div className="gallery-heading"><div><span className="section-kicker">مواد العرض <span>/</span> صور الدرس</span><h3>صور ورسوم مساندة</h3></div><span>للعرض على الداتا شو</span></div>
+            <div className="gallery-grid">{lesson.visuals.map(visual => <figure key={visual.src}><img src={visual.src} alt={visual.alt} /><figcaption>{visual.title}</figcaption></figure>)}</div>
+          </section>}
         </section>
 
         <section className="explore-section" id="viewer">

@@ -24,6 +24,10 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
   const [fullscreenError, setFullscreenError] = useState(false);
 
   useEffect(() => {
+    if (model.assetType === 'visual') {
+      setLoadState('loaded');
+      return;
+    }
     const element = viewer.current;
     if (!element) return;
     const onLoad = () => setLoadState('loaded');
@@ -34,6 +38,10 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
   }, [attempt]);
 
   useEffect(() => {
+    if (model.assetType === 'visual') {
+      setHasUsdz(false);
+      return;
+    }
     const controller = new AbortController();
     // A static host may return its HTML fallback for a missing file, so don't
     // treat a successful response alone as evidence that the USDZ exists.
@@ -100,7 +108,9 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
     <div className="viewer-main">
       <div className={`viewer-stage ${model.id === 'lizard' && lizardBackground === 'contrast' ? 'stage-contrast' : ''} ${model.id === 'fish' ? 'stage-ocean' : ''}`} ref={stage}>
         <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / 09</span></div>
-        <div className="model-canvas">{modelElement}</div>
+        <div className={`model-canvas ${model.assetType === 'visual' ? 'visual-canvas' : ''}`}>
+          {model.assetType === 'visual' ? <figure className="visual-reference"><img src={model.previewSrc} alt={`مرجع بصري: ${model.name}`} /><figcaption>مرجع بصري ثنائي الأبعاد — ليس نموذجًا ثلاثي الأبعاد</figcaption></figure> : modelElement}
+        </div>
         {loadState === 'loading' && <div className="stage-message" role="status"><span className="loading-ring" /><strong>جارٍ تحميل النموذج...</strong><small>قد يستغرق الأمر لحظات.</small></div>}
         {loadState === 'error' && <div className="stage-message stage-error" role="status"><span className="error-icon"><AlertCircle size={26} /></span><strong>تعذّر تحميل هذا النموذج</strong><small>قد لا يكون ملف المجسم متاحًا بعد أو حدث خطأ أثناء تحميله. لا تُعرض معاينة بديلة على أنها مجسم.</small><button onClick={() => { setLoadState('loading'); setAttempt(value => value + 1); }}>إعادة المحاولة <RotateCcw size={14} /></button></div>}
         <div className="stage-bottom"><span><Move3D size={15} /> اسحب للدوران <span className="stage-separator">•</span> مرّر للتكبير</span><button onClick={fullScreen} aria-label="تبديل ملء الشاشة" title="ملء الشاشة"><Maximize2 size={18} /></button></div>
@@ -122,7 +132,7 @@ export default function ScienceViewer({ model }: { model: ScienceModel }) {
           <button onClick={fullScreen} title="ملء الشاشة"><Expand size={17} /><span>ملء الشاشة</span></button>
         </div>
       </div>
-      <div className="viewer-note"><Info size={16} /><span>يظهر زر الواقع المعزز عند دعم الجهاز. يتطلب اتصالًا آمنًا، وقد يحتاج iOS إلى ملف USDZ. لم يُختبر الواقع المعزز على جهاز فعلي.</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>
+      <div className="viewer-note"><Info size={16} /><span>{model.assetType === 'visual' ? 'هذا الأصل صورة مرجعية تعليمية مرفقة بالحزمة. لا يتوفر له GLB أو USDZ؛ يمكن استخدامه مرجعًا أوليًا للنمذجة لاحقًا.' : 'يظهر زر الواقع المعزز عند دعم الجهاز. يتطلب اتصالًا آمنًا، وقد يحتاج iOS إلى ملف USDZ. لم يُختبر الواقع المعزز على جهاز فعلي.'}</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>
       {sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'يمكن تجربة الرابط على جهاز متوافق له صلاحية الوصول إلى هذه النسخة؛ لم يُختبر الوصول أو الواقع المعزز على جهاز فعلي.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
     </div>
 
