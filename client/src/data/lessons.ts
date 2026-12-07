@@ -35,6 +35,8 @@ export interface Lesson {
   visualPackage?: string;
   visuals?: { src: string; title: string; alt: string }[];
   grade?: string;
+  simulationUrl?: string;
+  simulationPreview?: string;
 }
 
 const visualConstraint = 'صورة تعليمية ثنائية الأبعاد مرفقة بالحزمة؛ ليست نموذجًا ثلاثي الأبعاد أو تجربة واقع معزز جاهزة. يمكن استخدامها للشرح أو كمرجع أولي للنمذجة.';
@@ -61,6 +63,7 @@ export const lessons: Lesson[] = [
   },
   {
     number: '٨', title: 'تغيّرات تؤثر في المخلوقات الحية', shortTitle: 'تغيّرات تؤثر في الحياة',
+    simulationUrl: '/simulations/g3-lesson08.html', simulationPreview: '/simulations/g3-lesson08-preview.png',
     description: 'نستكشف أثر تغيّر البيئة، ونتعرف على طرق حماية المخلوقات الحية.',
     models: [
       { id: 'drought', number: '07', name: 'الجفاف وتأثيره في البيئة', subtitle: 'عندما يقلّ الماء', description: 'يحدث الجفاف عندما تقلّ المياه المتاحة مدة طويلة. قد تذبل النباتات وتبحث الحيوانات عن الماء في أماكن أخرى.', question: 'ماذا يحدث للمخلوقات الحية عندما يقل الماء؟', answer: 'قد تذبل بعض النباتات، وقد تنتقل الحيوانات بحثًا عن الماء والغذاء.', application: 'كيف يمكن أن يتغير شكل النبات إذا لم يحصل على ماء كافٍ؟', constraint: 'مجسم Meshy ثابت والنباتات الذابلة غير واضحة؛ تُعرض المقارنة والخط الزمني بصورة تخطيطية مستقلة أدناه.', labels: ['الماء', 'النباتات', 'الجفاف'] },
@@ -70,6 +73,7 @@ export const lessons: Lesson[] = [
   },
   {
     number: '٩', title: 'تغيرات الأرض الفجائية', shortTitle: 'تغيرات الأرض الفجائية', visualPackage: 'lesson-09',
+    simulationUrl: '/simulations/g3-lesson09.html', simulationPreview: '/simulations/g3-lesson09-preview.png',
     visuals: [
       { src: '/lessons/lesson-09/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن تغيرات الأرض الفجائية' },
       { src: '/lessons/lesson-09/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة للدرس التاسع' },
@@ -88,6 +92,7 @@ export const lessons: Lesson[] = [
   },
   {
     number: '١٠', title: 'التجوية والتعرية', shortTitle: 'التجوية والتعرية', visualPackage: 'lesson-10',
+    simulationUrl: '/simulations/g3-lesson10.html', simulationPreview: '/simulations/g3-lesson10-preview.png',
     visuals: [
       { src: '/lessons/lesson-10/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن التجوية والتعرية' },
       { src: '/lessons/lesson-10/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة للدرس العاشر' },
@@ -107,6 +112,7 @@ export const lessons: Lesson[] = [
   },
   {
     number: '١١', title: 'التربة', shortTitle: 'التربة', visualPackage: 'lesson-11',
+    simulationUrl: '/simulations/g3-lesson11.html', simulationPreview: '/simulations/g3-lesson11-preview.png',
     visuals: [
       { src: '/lessons/lesson-11/01_infographic.png', title: 'إنفوجرافيك الدرس', alt: 'إنفوجرافيك تعليمي عن التربة' },
       { src: '/lessons/lesson-11/02_comic_page_1.png', title: 'القصة المصورة ١', alt: 'الصفحة الأولى من القصة المصورة للدرس الحادي عشر' },
@@ -129,6 +135,7 @@ export const lessons: Lesson[] = [
   // ══════════════════════════════════════════════════
   {
     number: '٨', title: 'التغيرات في الأنظمة البيئية', shortTitle: 'الأنظمة البيئية', grade: 'خامس',
+    simulationUrl: '/simulations/g5-lesson08.html',
     description: 'نستكشف كيف تتغيّر الأنظمة البيئية بالتعاقب الطبيعي والإجراءات البشرية، ونتعرف على حلقات نمو الشجرة والمها العربي.',
     visualPackage: 'lesson-g5-08',
     visuals: [
@@ -154,7 +161,8 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    number: '٩', title: 'تغيرات الأرض الفجائية', shortTitle: 'تغيرات الأرض الفجائية', grade: 'خامس',
+    number: '٩', title: 'معالم سطح الأرض', shortTitle: 'معالم سطح الأرض', grade: 'خامس',
+    simulationUrl: '/simulations/g5-lesson09.html',
     description: 'نستكشف الزلازل والبراكين والانهيارات الأرضية وفهم أسبابها وآثارها على سطح الأرض.',
     visualPackage: 'lesson-g5-09',
     visuals: [
@@ -173,7 +181,8 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    number: '١٠', title: 'التجوية والتعرية', shortTitle: 'التجوية والتعرية', grade: 'خامس',
+    number: '١٠', title: 'العمليات المؤثرة في سطح الأرض', shortTitle: 'العمليات في سطح الأرض', grade: 'خامس',
+    simulationUrl: '/simulations/g5-lesson10.html',
     description: 'نفهم كيف تُفتّت قوى الطبيعة الصخور وتنقل موادها، ونميّز بين التجوية والتعرية والترسيب.',
     visualPackage: 'lesson-g5-10',
     visuals: [
@@ -193,7 +202,8 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    number: '١١', title: 'التربة', shortTitle: 'التربة', grade: 'خامس',
+    number: '١١', title: 'مصادر الطاقة', shortTitle: 'مصادر الطاقة', grade: 'خامس',
+    simulationUrl: '/simulations/g5-lesson11.html',
     description: 'نستكشف طبقات التربة ومكوناتها وأنواعها وعلاقتها بالزراعة والحياة.',
     visualPackage: 'lesson-g5-11',
     visuals: [

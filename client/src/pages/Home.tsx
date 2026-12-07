@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { lessons, type ModelId, type ScienceModel } from '@/data/lessons';
 import ModelViewer from '@/components/ScienceViewer';
 import EnvironmentSimulation from '@/components/EnvironmentSimulation';
+import SimulationLauncher from '@/components/SimulationLauncher';
 import type { SimulationId } from '@/simulations/common';
 
 const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollution'];
@@ -109,7 +110,7 @@ export default function Home() {
 
         <section className="collection" id="models">
           <div className="section-topline"><div><span className="section-kicker">المجموعة التعليمية <span>/</span> الدرس {lesson.number}</span><h2>{lesson.title}</h2><p>{lesson.description}</p></div><div className="collection-count"><span>{lesson.visualPackage ? 'أصول بصرية' : 'نماذج الدرس'}</span><strong>{String(lesson.models.length).padStart(2, '٠')} <small>/ {String(lesson.models.length).padStart(2, '٠')}</small></strong></div></div>
-          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={`${item.grade ?? 'g3'}-${item.number}`} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>{item.grade ? `خ${item.grade[0]}` : ''} {item.number}</button>)}</div>
+          <div className="mobile-lesson-nav" aria-label="اختيار الدرس">{lessons.map((item, index) => <button key={`${item.grade ?? 'g3'}-${item.number}`} className={index === lessonIndex ? 'active' : ''} onClick={() => chooseLesson(index)}>{item.grade === 'خامس' ? <span className="mobile-g5-badge">خ٥</span> : null}الدرس {item.number}</button>)}</div>
           <div className="model-grid">
             {lesson.models.map((item, index) => <button key={item.id} className={`model-card ${index === modelIndex ? 'selected' : ''}`} onClick={() => chooseModel(index)} aria-pressed={index === modelIndex}>
               <Preview model={item} />
@@ -139,6 +140,14 @@ export default function Home() {
           <div className="explore-heading"><div><span className="section-kicker">مساحة الاستكشاف <span>/</span> النموذج {model.number}</span><h2>لنلقِ نظرة عن قرب.</h2></div><p><Rotate3D size={18} /> اسحب المجسم لتدويره واستكشفه من كل الجهات</p></div>
           <ModelViewer key={`viewer-${model.id}`} model={model} />
           {simulationIds.includes(model.id) && <EnvironmentSimulation key={`simulation-${model.id}`} id={model.id as SimulationId} />}
+          {lesson.simulationUrl && (
+            <SimulationLauncher
+              url={lesson.simulationUrl}
+              previewSrc={lesson.simulationPreview}
+              lessonTitle={lesson.title}
+              grade={lesson.grade}
+            />
+          )}
         </section>
 
         <section className="teacher-section" id="teacher-guide">

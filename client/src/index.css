@@ -17,6 +17,38 @@
 .gallery-image-button{display:block;width:100%;padding:0;background:#fff;cursor:zoom-in}.gallery-image-button img{transition:transform .2s}.gallery-image-button:hover img{transform:scale(1.025)}.gallery-grid figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px}.gallery-grid figcaption a{color:#347b63;font-size:10px;white-space:nowrap;text-decoration:underline}.image-lightbox{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#18372dcc}.image-lightbox-panel{position:relative;width:min(94vw,1000px);max-height:94vh;overflow:auto;padding:18px;background:#fff;border-radius:14px;box-shadow:0 20px 70px #10261d66}.image-lightbox-panel>img{display:block;width:100%;max-height:76vh;object-fit:contain;border-radius:8px;background:#f4f6ef}.image-lightbox-close{position:absolute;top:27px;left:27px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#315c4d;background:#fffffff2;border:1px solid #dce8dc}.image-lightbox-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 0;color:#416654;font-size:13px}.image-lightbox-caption a{color:#347b63;text-decoration:underline;font-size:11px}
 .grade-divider{padding:9px 9px 5px;font-size:10px;font-weight:800;color:#9bb3a4;letter-spacing:.8px;border-top:1px solid #edf1e9;margin-top:8px}.grade-divider:first-child{border-top:0;margin-top:0}
 
+/* ── Mobile Grade 5 badge ── */
+.mobile-g5-badge{display:inline-block;font-size:9px;font-weight:900;color:#1b7060;background:#e2f4ee;border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:middle}
+
+/* ── Simulation Launcher ── */
+.sim-launcher{margin-top:28px;border:1px solid #d4e8df;border-right:3px solid #1b7060;border-radius:12px;padding:20px 22px;background:linear-gradient(135deg,#f4fbf7 0%,#edf6f1 100%)}
+.sim-launcher-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.sim-launcher-icon{flex:0 0 42px;width:42px;height:42px;border-radius:10px;background:#1b7060;color:white;display:grid;place-items:center}
+.sim-launcher-meta{flex:1}
+.sim-kicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sim-kicker span{color:#d4a547;padding:0 2px}
+.sim-grade-badge{font-size:10px;font-weight:800;background:#dff0ea;color:#1b7060;border-radius:5px;padding:2px 7px;letter-spacing:.2px}
+.sim-title{font-size:18px;font-weight:900;color:#1a4a3c;margin:6px 0 5px}
+.sim-desc{font-size:12px;color:#6a8c7e;line-height:1.75;margin:0}
+.sim-preview-wrap{position:relative;border-radius:9px;overflow:hidden;margin-bottom:14px;cursor:pointer;max-height:200px}
+.sim-preview-wrap img.sim-preview-img{display:block;width:100%;max-height:200px;object-fit:cover;transition:transform .3s}
+.sim-preview-wrap:hover img{transform:scale(1.02)}
+.sim-preview-overlay{position:absolute;inset:0;background:#0a2e2655;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:white;opacity:0;transition:opacity .2s}
+.sim-preview-wrap:hover .sim-preview-overlay{opacity:1}
+.sim-preview-overlay span{font-size:12px;font-weight:700}
+.sim-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sim-open-btn{display:inline-flex;align-items:center;gap:7px;background:#1b7060;color:white;border:0;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer;transition:background .2s}.sim-open-btn:hover{background:#155349}
+.sim-external-link{display:inline-flex;align-items:center;gap:5px;color:#338870;font-size:12px;font-weight:700;text-decoration:underline}
+.sim-note{font-size:10px;color:#9ab5a9;margin-top:10px;line-height:1.6}
+
+/* ── Simulation Modal (iframe) ── */
+.sim-modal{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#0d2b22f2}
+.sim-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;background:#0f3429;color:white;flex-shrink:0}
+.sim-modal-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}.sim-modal-title em{font-style:normal;color:#9bcfbc;font-size:12px}
+.sim-modal-controls{display:flex;gap:6px}
+.sim-modal-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;color:#cde8df;background:#ffffff18;border:1px solid #ffffff28;cursor:pointer}.sim-modal-btn:hover{background:#ffffff30}
+.sim-modal-btn svg{pointer-events:none}
+.sim-iframe{flex:1;border:0;width:100%;background:#fff}
+
 /* Keep the AR entry and controls visible without covering the model. */
 .ar-button{position:absolute;left:16px;bottom:58px;z-index:2}
 .fullscreen-tools{display:none}
