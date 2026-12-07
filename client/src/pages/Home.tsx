@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowLeft, BookOpen, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, BookOpen, Box, ChevronLeft, Compass, GraduationCap, Leaf, Lightbulb, Rotate3D, Sparkles, X } from 'lucide-react';
 import { lessons, type ModelId, type ScienceModel } from '@/data/lessons';
 import ModelViewer from '@/components/ScienceViewer';
 import EnvironmentSimulation from '@/components/EnvironmentSimulation';
 import type { SimulationId } from '@/simulations/common';
 
 const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollution'];
+type LessonVisual = NonNullable<(typeof lessons)[number]['visuals']>[number];
 
 const modelSymbols: Record<ModelId, string> = {
   camel: '01', lizard: '02', fish: '03', beaver: '04', roots: '05', forest: '06', drought: '07', pollution: '08', leopard: '09',
@@ -33,6 +34,7 @@ export default function Home() {
   const initialModel = Math.max(0, lessons[initialLesson].models.findIndex(entry => entry.id === requestedId));
   const [lessonIndex, setLessonIndex] = useState(initialLesson);
   const [modelIndex, setModelIndex] = useState(initialModel);
+  const [activeVisual, setActiveVisual] = useState<LessonVisual | null>(null);
   const lesson = lessons[lessonIndex];
   const model = lesson.models[modelIndex];
 
@@ -102,9 +104,22 @@ export default function Home() {
           </div>
           {lesson.visuals && <section className="lesson-gallery" aria-label={`الصور التعليمية للدرس ${lesson.number}`}>
             <div className="gallery-heading"><div><span className="section-kicker">مواد العرض <span>/</span> صور الدرس</span><h3>صور ورسوم مساندة</h3></div><span>للعرض على الداتا شو</span></div>
-            <div className="gallery-grid">{lesson.visuals.map(visual => <figure key={visual.src}><img src={visual.src} alt={visual.alt} /><figcaption>{visual.title}</figcaption></figure>)}</div>
+            <div className="gallery-grid">{lesson.visuals.map(visual => <figure key={visual.src}>
+              <button className="gallery-image-button" type="button" onClick={() => setActiveVisual(visual)} aria-label={`فتح ${visual.title} بالحجم المكبر`}>
+                <img src={visual.src} alt={visual.alt} />
+              </button>
+              <figcaption>{visual.title}<a href={visual.src} target="_blank" rel="noreferrer">فتح الصورة ↗</a></figcaption>
+            </figure>)}</div>
           </section>}
         </section>
+
+        {activeVisual && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label={activeVisual.title} onClick={() => setActiveVisual(null)}>
+          <div className="image-lightbox-panel" onClick={event => event.stopPropagation()}>
+            <button className="image-lightbox-close" type="button" onClick={() => setActiveVisual(null)} aria-label="إغلاق الصورة"><X size={20} /></button>
+            <img src={activeVisual.src} alt={activeVisual.alt} />
+            <div className="image-lightbox-caption"><strong>{activeVisual.title}</strong><a href={activeVisual.src} target="_blank" rel="noreferrer">فتح الصورة في علامة جديدة ↗</a></div>
+          </div>
+        </div>}
 
         <section className="explore-section" id="viewer">
           <div className="explore-heading"><div><span className="section-kicker">مساحة الاستكشاف <span>/</span> النموذج {model.number}</span><h2>لنلقِ نظرة عن قرب.</h2></div><p><Rotate3D size={18} /> اسحب المجسم لتدويره واستكشفه من كل الجهات</p></div>
