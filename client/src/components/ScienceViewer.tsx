@@ -11,7 +11,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 function quickLookSrc(model: ScienceModel) {
   const banner = new URL('/ar-banner.html', window.location.origin);
   banner.searchParams.set('t', model.name);
-  banner.searchParams.set('s', model.arCaption);
+  banner.searchParams.set('s', model.arCaption ?? model.subtitle);
   const params = new URLSearchParams({ custom: banner.toString(), customHeight: 'small' });
   return `/models/${model.id}.usdz#${params.toString()}`;
 }
@@ -34,6 +34,10 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
   const [fullscreenError, setFullscreenError] = useState(false);
 
   useEffect(() => {
+    if (model.assetType === 'visual') {
+      setLoadState('loaded');
+      return;
+    }
     const element = viewer.current;
     if (!element) return;
     const onLoad = () => setLoadState('loaded');
@@ -44,6 +48,10 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
   }, [attempt]);
 
   useEffect(() => {
+    if (model.assetType === 'visual') {
+      setHasUsdz(false);
+      return;
+    }
     const controller = new AbortController();
     // A static host may return its HTML fallback for a missing file, so don't
     // treat a successful response alone as evidence that the USDZ exists.
@@ -111,18 +119,20 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
     dir: 'ltr',
   },
   createElement('button', { slot: 'ar-button', className: 'ar-button' }, 'عرض في الواقع المعزز ↗'),
-  ...model.hotspots.map(spot => createElement('div', {
+  ...(model.hotspots ?? []).map(spot => createElement('div', {
     key: spot.id, slot: `hotspot-${spot.id}`, className: 'hotspot',
     'data-position': spot.position, 'data-normal': spot.normal,
   }, createElement('span', { className: 'hotspot-dot', 'aria-hidden': true }), createElement('span', { className: 'hotspot-label', dir: 'rtl' }, spot.label))),
   // Shown only during a WebXR AR session (Android), see .ar-info in index.css.
-  createElement('div', { className: 'ar-info', key: 'ar-info', dir: 'rtl' }, createElement('strong', null, model.name), createElement('span', null, model.arCaption)));
+  createElement('div', { className: 'ar-info', key: 'ar-info', dir: 'rtl' }, createElement('strong', null, model.name), createElement('span', null, model.arCaption ?? model.subtitle)));
 
   return <div className="viewer-layout">
     <div className="viewer-main">
       <div className={`viewer-stage ${model.id === 'lizard' && lizardBackground === 'contrast' ? 'stage-contrast' : ''} ${model.id === 'fish' ? 'stage-ocean' : ''}`} ref={stage}>
-        <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / 09</span></div>
-        <div className="model-canvas">{modelElement}</div>
+        <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / {model.total ?? '09'}</span></div>
+        <div className={`model-canvas ${model.assetType === 'visual' ? 'visual-canvas' : ''}`}>
+          {model.assetType === 'visual' ? <figure className="visual-reference"><img src={model.previewSrc} alt={`مرجع بصري: ${model.name}`} /><figcaption>مرجع بصري ثنائي الأبعاد — ليس نموذجًا ثلاثي الأبعاد</figcaption></figure> : modelElement}
+        </div>
         {loadState === 'loading' && <div className="stage-message" role="status"><span className="loading-ring" /><strong>جارٍ تحميل النموذج...</strong><small>قد يستغرق الأمر لحظات.</small></div>}
         {loadState === 'error' && <div className="stage-message stage-error" role="status"><span className="error-icon"><AlertCircle size={26} /></span><strong>تعذّر تحميل هذا النموذج</strong><small>قد لا يكون ملف المجسم متاحًا بعد أو حدث خطأ أثناء تحميله. لا تُعرض معاينة بديلة على أنها مجسم.</small><button onClick={() => { setLoadState('loading'); setAttempt(value => value + 1); }}>إعادة المحاولة <RotateCcw size={14} /></button></div>}
         <div className="stage-bottom"><span><Move3D size={15} /> اسحب للدوران <span className="stage-separator">•</span> مرّر للتكبير</span><button onClick={fullScreen} aria-label="تبديل ملء الشاشة" title="ملء الشاشة"><Maximize2 size={18} /></button></div>
@@ -144,7 +154,7 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
           <button onClick={fullScreen} title="ملء الشاشة"><Expand size={17} /><span>ملء الشاشة</span></button>
         </div>
       </div>
-      {teacher && <div className="viewer-note"><Info size={16} /><span>يظهر زر الواقع المعزز على الأجهزة الداعمة عبر رابط آمن (HTTPS)، ويستخدم iPhone ملف USDZ.</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>}
+      {teacher && <div className="viewer-note"><Info size={16} /><span>{model.assetType === 'visual' ? 'هذا الأصل صورة مرجعية تعليمية مرفقة بالحزمة. لا يتوفر له GLB أو USDZ؛ يمكن استخدامه مرجعًا أوليًا للنمذجة لاحقًا.' : 'يظهر زر الواقع المعزز على الأجهزة الداعمة عبر رابط آمن (HTTPS)، ويستخدم iPhone ملف USDZ.'}</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>}
       {teacher && sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'افتح هذا الرابط على جهاز آخر لعرض النموذج نفسه مباشرة.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
     </div>
 

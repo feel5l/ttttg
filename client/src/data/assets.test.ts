@@ -6,11 +6,14 @@ import { lessons } from './lessons';
 // Classroom networks are slow: keep every GLB small enough to load quickly.
 const MAX_GLB_BYTES = 3 * 1024 * 1024;
 const publicDir = path.resolve(import.meta.dirname, '../../public');
-const models = lessons.flatMap(lesson => lesson.models);
+const allModels = lessons.flatMap(lesson => lesson.models);
+// Visual references are 2D images by design and ship no GLB/USDZ.
+const models = allModels.filter(model => model.assetType !== 'visual');
 
 describe.each(models)('$id', model => {
   it('has GLB, USDZ and preview files', () => {
-    for (const file of [`models/${model.id}.glb`, `models/${model.id}.usdz`, `previews/${model.id}.png`]) {
+    const preview = (model.previewSrc ?? `/previews/${model.id}.png`).replace(/^\//, '');
+    for (const file of [`models/${model.id}.glb`, `models/${model.id}.usdz`, preview]) {
       expect(existsSync(path.join(publicDir, file)), file).toBe(true);
     }
   });
@@ -18,11 +21,11 @@ describe.each(models)('$id', model => {
     expect(statSync(path.join(publicDir, `models/${model.id}.glb`)).size).toBeLessThanOrEqual(MAX_GLB_BYTES);
   });
   it('has a short Arabic AR caption and Arabic hotspot labels', () => {
-    expect(model.arCaption).toMatch(/[\u0600-\u06FF]/);
-    expect(model.arCaption.length).toBeLessThanOrEqual(120);
-    expect(model.hotspots.length).toBeGreaterThan(0);
+    const caption = model.arCaption ?? model.subtitle;
+    expect(caption).toMatch(/[\u0600-\u06FF]/);
+    expect(caption.length).toBeLessThanOrEqual(120);
     const ids = new Set<string>();
-    for (const spot of model.hotspots) {
+    for (const spot of model.hotspots ?? []) {
       expect(spot.label).toMatch(/[\u0600-\u06FF]/);
       expect(spot.position.split(' ').map(Number).every(Number.isFinite)).toBe(true);
       expect(ids.has(spot.id)).toBe(false);
