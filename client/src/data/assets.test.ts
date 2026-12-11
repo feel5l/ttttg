@@ -21,11 +21,13 @@ describe.each(models)('$id', model => {
     expect(statSync(path.join(publicDir, `models/${model.id}.glb`)).size).toBeLessThanOrEqual(MAX_GLB_BYTES);
   });
   it('has a short Arabic AR caption and Arabic hotspot labels', () => {
-    const caption = model.arCaption ?? model.subtitle;
+    const caption = model.arCaption ?? '';
     expect(caption).toMatch(/[\u0600-\u06FF]/);
     expect(caption.length).toBeLessThanOrEqual(120);
+    const spots = model.hotspots ?? [];
+    expect(spots.length).toBeGreaterThan(0);
     const ids = new Set<string>();
-    for (const spot of model.hotspots ?? []) {
+    for (const spot of spots) {
       expect(spot.label).toMatch(/[\u0600-\u06FF]/);
       expect(spot.position.split(' ').map(Number).every(Number.isFinite)).toBe(true);
       expect(ids.has(spot.id)).toBe(false);
