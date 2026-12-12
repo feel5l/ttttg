@@ -1,0 +1,8 @@
+# Static hosts that read this file (Netlify, Cloudflare Pages): correct AR MIME types.
+# Quick Look on iPhone/iPad needs USDZ served as model/vnd.usdz+zip.
+/models/*.usdz
+  Content-Type: model/vnd.usdz+zip
+/models/*.glb
+  Content-Type: model/gltf-binary
+/decoders/*.wasm
+  Content-Type: application/wasm

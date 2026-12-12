@@ -1,10 +1,18 @@
-import '@google/model-viewer';
-import type { ModelViewerElement } from '@google/model-viewer';
+// Must stay the first import: it sets the local decoder paths before model-viewer loads.
+import { DRACO_DECODER_LOCATION, KTX2_TRANSCODER_LOCATION } from '@/lib/modelViewerConfig';
+import { ModelViewerElement } from '@google/model-viewer';
 import { createElement, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowUpRight, Check, Copy, Expand, Eye, HelpCircle, Info, Maximize2, Minus, Move3D, Plus, RotateCcw, RotateCw, Sparkles, X } from 'lucide-react';
 import type { ScienceModel } from '@/data/lessons';
 
 type LoadState = 'loading' | 'loaded' | 'error';
+
+// Also set on the class for elements created before any constructor re-reads the global config.
+ModelViewerElement.dracoDecoderLocation = DRACO_DECODER_LOCATION;
+ModelViewerElement.ktx2TranscoderLocation = KTX2_TRANSCODER_LOCATION;
+
+// Quick Look only opens from the top-level page: inside an iframe Safari ignores rel="ar".
+const inIframe = typeof window !== 'undefined' && window.self !== window.top;
 
 // iPhone/iPad AR (Quick Look) cannot show page elements, but it can show a small
 // custom HTML banner. The banner page only renders the two text values it gets.
@@ -13,7 +21,8 @@ function quickLookSrc(model: ScienceModel) {
   banner.searchParams.set('t', model.name);
   banner.searchParams.set('s', model.arCaption ?? model.subtitle);
   const params = new URLSearchParams({ custom: banner.toString(), customHeight: 'small' });
-  return `/models/${model.id}.usdz#${params.toString()}`;
+  // Absolute URL (HTTPS on the published site): Quick Look resolves the file outside the page.
+  return `${new URL(`/models/${model.id}.usdz`, window.location.origin).href}#${params.toString()}`;
 }
 
 export default function ScienceViewer({ model, teacher }: { model: ScienceModel; teacher: boolean }) {
@@ -32,6 +41,7 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fullscreenError, setFullscreenError] = useState(false);
+  const [arNotice, setArNotice] = useState(false);
 
   useEffect(() => {
     if (model.assetType === 'visual') {
@@ -63,6 +73,22 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
       }).catch(() => setHasUsdz(false));
     return () => controller.abort();
   }, [model.id]);
+
+  // A gentle reminder when AR starts: detailed Arabic labels live in the interactive viewer.
+  useEffect(() => {
+    const element = viewer.current;
+    if (!element) return;
+    const onStatus = (event: Event) => {
+      if ((event as CustomEvent<{ status: string }>).detail.status === 'session-started') setArNotice(true);
+    };
+    element.addEventListener('ar-status', onStatus);
+    return () => element.removeEventListener('ar-status', onStatus);
+  }, [attempt]);
+  useEffect(() => {
+    if (!arNotice) return;
+    const timer = window.setTimeout(() => setArNotice(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [arNotice]);
 
   useEffect(() => {
     if (viewer.current) viewer.current.autoRotate = rotating;
@@ -111,20 +137,24 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
     'shadow-intensity': '0.8',
     'camera-orbit': '0deg 75deg 105%',
     'ar': true,
-    'ar-modes': hasUsdz ? 'webxr scene-viewer quick-look' : 'webxr scene-viewer',
-    ...(hasUsdz ? { 'ios-src': quickLookSrc(model) } : {}),
+    'ar-modes': hasUsdz && !inIframe ? 'webxr scene-viewer quick-look' : 'webxr scene-viewer',
+    // fixed = real size for specimens authored in real metres (lizard, leopard, oryx, rocks);
+    // auto lets AR shrink large landforms and sections to fit the room.
+    'ar-scale': model.arScale ?? 'auto',
+    ...(hasUsdz && !inIframe ? { 'ios-src': quickLookSrc(model) } : {}),
     // Labels follow the "show parts" button in the normal view, and are always on in AR.
     className: showParts ? 'labels-on' : undefined,
     // model-viewer places hotspots from the left edge; in an RTL page they drift off-screen.
     dir: 'ltr',
   },
-  createElement('button', { slot: 'ar-button', className: 'ar-button' }, 'عرض في الواقع المعزز ↗'),
+  createElement('button', { slot: 'ar-button', className: 'ar-button', onClick: () => setArNotice(true) }, 'عرض في الواقع المعزز ↗'),
   ...(model.hotspots ?? []).map(spot => createElement('div', {
     key: spot.id, slot: `hotspot-${spot.id}`, className: 'hotspot',
     'data-position': spot.position, 'data-normal': spot.normal,
   }, createElement('span', { className: 'hotspot-dot', 'aria-hidden': true }), createElement('span', { className: 'hotspot-label', dir: 'rtl' }, spot.label))),
   // Shown only during a WebXR AR session (Android), see .ar-info in index.css.
-  createElement('div', { className: 'ar-info', key: 'ar-info', dir: 'rtl' }, createElement('strong', null, model.name), createElement('span', null, model.arCaption ?? model.subtitle)));
+  createElement('div', { className: 'ar-info', key: 'ar-info', dir: 'rtl' }, createElement('strong', null, model.name), createElement('span', null, model.arCaption ?? model.subtitle)),
+  arNotice ? createElement('div', { className: 'ar-notice', key: 'ar-notice', dir: 'rtl', role: 'status' }, 'للاستكشاف التفصيلي للملصقات العربية عُد إلى العارض التفاعلي واضغط «إظهار الأجزاء والتسميات».') : null);
 
   return <div className="viewer-layout">
     <div className="viewer-main">
@@ -144,6 +174,8 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
         </div>
       </div>
       {fullscreenError && <p className="inline-warning">تعذّر تفعيل ملء الشاشة في هذا المتصفح.</p>}
+      {arNotice && <p className="ar-page-notice" role="status"><Info size={15} /> قد لا تظهر الملصقات العربية كلها في الواقع المعزز (خاصة على iPhone)؛ الاستكشاف التفصيلي للملصقات متاح هنا في العارض التفاعلي.</p>}
+      {inIframe && model.assetType !== 'visual' && <p className="inline-warning">الواقع المعزز على iPhone يعمل فقط عند فتح الصفحة مباشرة. <a href={`${window.location.pathname}?model=${model.id}`} target="_blank" rel="noreferrer">افتح الصفحة في نافذة مستقلة ↗</a></p>}
       <div className="viewer-toolbar" aria-label="أدوات التحكم بالنموذج">
         <div className="toolbar-label"><span className="toolbar-icon"><Move3D size={19} /></span><span><strong>تحكّم بالمشهد</strong><small>استكشف كما تشاء</small></span></div>
         <div className="toolbar-actions">

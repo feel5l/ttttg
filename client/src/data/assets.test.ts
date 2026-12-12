@@ -1,7 +1,7 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { lessons } from './lessons';
+import { archivedLessons, lessons } from './lessons';
 
 // Classroom networks are slow: keep every GLB small enough to load quickly.
 const MAX_GLB_BYTES = 3 * 1024 * 1024;
@@ -41,4 +41,52 @@ describe.each(models)('$id', model => {
 
 it('ships the Quick Look banner page', () => {
   expect(existsSync(path.join(publicDir, 'ar-banner.html'))).toBe(true);
+});
+
+describe('curriculum placement (energy, soil, beaver, oryx)', () => {
+  const g5 = (number: string) => lessons.find(l => l.grade === 'خامس' && l.number === number)!;
+  const g3 = (number: string) => lessons.find(l => l.grade !== 'خامس' && l.number === number)!;
+  it('links grade 5 lesson 11 (energy sources) to the five energy models only', () => {
+    const lesson = g5('١١');
+    expect(lesson.title).toBe('مصادر الطاقة');
+    expect(lesson.models.map(m => m.id)).toEqual(['fossil-fuel-layers', 'solar-wind-power', 'hydroelectric-dam', 'geothermal-plant', 'biomass-energy']);
+    expect(lesson.visuals ?? []).toHaveLength(0);
+  });
+  it('uses the new soil and ecosystem models in place of the old ones', () => {
+    expect(g3('١١').models.map(m => m.id)).toEqual(expect.arrayContaining(['sand-vs-clay-texture', 'soil-horizons-cube']));
+    expect(g5('٨').models.map(m => m.id)).toEqual(expect.arrayContaining(['beaver-dam-across', 'arabian-oryx']));
+    const all = lessons.flatMap(l => l.models.map(m => m.id));
+    for (const old of ['clay-soil', 'soil-summary', 'g5-beaver-dam', 'g5-arabian-oryx']) expect(all).not.toContain(old);
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('keeps the archived soil content out of the displayed lessons', () => {
+    const shown = new Set(lessons.flatMap(l => l.models.map(m => m.id)));
+    for (const model of archivedLessons.flatMap(l => l.models)) expect(shown.has(model.id)).toBe(false);
+  });
+});
+
+describe('AR configuration', () => {
+  it('shows real-scale specimens at fixed scale and landforms at auto', () => {
+    const byId = new Map(allModels.map(m => [m.id, m]));
+    for (const id of ['lizard', 'leopard', 'arabian-oryx', 'rock-fragments', 'g5-rock-frags']) expect(byId.get(id as never)?.arScale, id).toBe('fixed');
+    for (const id of ['volcano', 'g5-volcano', 'hydroelectric-dam', 'beaver-dam-across', 'fossil-fuel-layers']) expect(byId.get(id as never)?.arScale ?? 'auto', id).toBe('auto');
+  });
+  it('hosts the Draco and Basis (KTX2) decoders locally', () => {
+    for (const file of ['draco/draco_decoder.js', 'draco/draco_decoder.wasm', 'draco/draco_wasm_wrapper.js', 'basis/basis_transcoder.js', 'basis/basis_transcoder.wasm'])
+      expect(existsSync(path.join(publicDir, 'decoders', file)), file).toBe(true);
+    const config = readFileSync(path.resolve(import.meta.dirname, '../lib/modelViewerConfig.ts'), 'utf8');
+    expect(config).toContain("DRACO_DECODER_LOCATION = '/decoders/draco/'");
+    expect(config).toContain("KTX2_TRANSCODER_LOCATION = '/decoders/basis/'");
+    const viewer = readFileSync(path.resolve(import.meta.dirname, '../components/ScienceViewer.tsx'), 'utf8');
+    // The config import must come before model-viewer so its constructor reads local paths.
+    expect(viewer.indexOf("@/lib/modelViewerConfig")).toBeGreaterThan(-1);
+    expect(viewer.indexOf("@/lib/modelViewerConfig")).toBeLessThan(viewer.indexOf("from '@google/model-viewer'"));
+    expect(viewer).not.toMatch(/https?:\/\/(www\.gstatic|cdn\.|unpkg|ajax\.googleapis)/);
+  });
+  it('declares the USDZ MIME type for static hosting', () => {
+    expect(readFileSync(path.join(publicDir, '_headers'), 'utf8')).toContain('model/vnd.usdz+zip');
+  });
+  it('keeps the Quick Look banner within 450pt', () => {
+    expect(readFileSync(path.join(publicDir, 'ar-banner.html'), 'utf8')).toContain('max-width:450px');
+  });
 });
