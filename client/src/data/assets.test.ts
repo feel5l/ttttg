@@ -90,3 +90,26 @@ describe('AR configuration', () => {
     expect(readFileSync(path.join(publicDir, 'ar-banner.html'), 'utf8')).toContain('max-width:450px');
   });
 });
+
+describe('models MANIFEST.json', () => {
+  const manifest = JSON.parse(readFileSync(path.join(publicDir, 'models/MANIFEST.json'), 'utf8')) as
+    { models: { id: string; glb: string; usdz: string; status: string; lesson?: string }[] };
+  const shown = new Set(models.map(model => model.id));
+
+  it('lists only models linked to a lesson, with their files present', () => {
+    expect(manifest.models.length).toBeGreaterThan(0);
+    for (const entry of manifest.models) {
+      expect(entry.status, entry.id).toBe('linked');
+      expect(shown.has(entry.id as never), entry.id).toBe(true);
+      for (const file of [entry.glb, entry.usdz]) expect(existsSync(path.join(publicDir, file)), file).toBe(true);
+    }
+  });
+
+  it('keeps the five removed unlinked duplicates out of the package', () => {
+    for (const id of ['energy-hydroelectric-dam', 'energy-hydroelectric-dam-variant-2', 'energy-geothermal-plant', 'energy-biomass', 'g5-arabian-oryx-original']) {
+      expect(existsSync(path.join(publicDir, `models/${id}.glb`)), id).toBe(false);
+      expect(existsSync(path.join(publicDir, `models/${id}.usdz`)), id).toBe(false);
+      expect(manifest.models.some(entry => entry.id === id), id).toBe(false);
+    }
+  });
+});

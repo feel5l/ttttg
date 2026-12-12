@@ -4,7 +4,7 @@
     "الملفات الأصلية في Git: client/public/models/additional-2026-12-12/ @ e5f2cc98456e4eee52d9418fbdfab1a854d88dab",
     "GLB: هندسة Draco + خامات KTX2 (ETC1S للون الأساسي، UASTC لـ Normal/MetallicRoughness)؛ تُفك محليًا من /decoders/.",
     "USDZ: مولَّد آليًا من نسخة مبسطة (~60 ألف مثلث، خامات PNG 768) عبر scripts/model-studio.mjs؛ لم يُختبر على جهاز Apple فعلي.",
-    "النماذج غير المربوطة (unlinked) تنتظر تحديد الدرس المناسب."
+    "حُذفت 5 نسخ إضافية غير مربوطة (4 بلا خامات + 1 مكررة بايتًا ببايت) بقرار المالك؛ أصولها باقية في Git عند e5f2cc9."
   ],
   "models": [
     {
@@ -159,75 +159,6 @@
       "optimize": "pnpm models:optimize <source> --name soil-horizons-cube --texture 768",
       "status": "linked",
       "lesson": "الصف الثالث — الدرس ١١: التربة (يستبدل soil-summary)"
-    },
-    {
-      "id": "energy-hydroelectric-dam",
-      "source": "energy-hydroelectric-dam.glb",
-      "glb": "/models/energy-hydroelectric-dam.glb",
-      "usdz": "/models/energy-hydroelectric-dam.usdz",
-      "glb_mb": 0.53,
-      "usdz_mb": 3.39,
-      "triangles": 149968,
-      "textures": [],
-      "optimize": "pnpm models:optimize <source> --name energy-hydroelectric-dam",
-      "status": "unlinked",
-      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
-    },
-    {
-      "id": "energy-hydroelectric-dam-variant-2",
-      "source": "energy-hydroelectric-dam-variant-2.glb",
-      "glb": "/models/energy-hydroelectric-dam-variant-2.glb",
-      "usdz": "/models/energy-hydroelectric-dam-variant-2.usdz",
-      "glb_mb": 2.29,
-      "usdz_mb": 9.79,
-      "triangles": 149994,
-      "textures": [
-        "image/ktx2 1024x1024",
-        "image/ktx2 1024x1024",
-        "image/ktx2 1024x1024"
-      ],
-      "optimize": "pnpm models:optimize <source> --name energy-hydroelectric-dam-variant-2",
-      "status": "unlinked",
-      "note": "مطابقة بايتًا ببايت لـ energy-hydroelectric-dam-variant-1.glb (MD5 ce08856e…) قبل الضغط"
-    },
-    {
-      "id": "energy-geothermal-plant",
-      "source": "energy-geothermal-plant.glb",
-      "glb": "/models/energy-geothermal-plant.glb",
-      "usdz": "/models/energy-geothermal-plant.usdz",
-      "glb_mb": 0.53,
-      "usdz_mb": 3.42,
-      "triangles": 149988,
-      "textures": [],
-      "optimize": "pnpm models:optimize <source> --name energy-geothermal-plant",
-      "status": "unlinked",
-      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
-    },
-    {
-      "id": "energy-biomass",
-      "source": "energy-biomass.glb",
-      "glb": "/models/energy-biomass.glb",
-      "usdz": "/models/energy-biomass.usdz",
-      "glb_mb": 0.53,
-      "usdz_mb": 3.42,
-      "triangles": 149996,
-      "textures": [],
-      "optimize": "pnpm models:optimize <source> --name energy-biomass",
-      "status": "unlinked",
-      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
-    },
-    {
-      "id": "g5-arabian-oryx-original",
-      "source": "g5-arabian-oryx-original.glb",
-      "glb": "/models/g5-arabian-oryx-original.glb",
-      "usdz": "/models/g5-arabian-oryx-original.usdz",
-      "glb_mb": 0.49,
-      "usdz_mb": 3.43,
-      "triangles": 149986,
-      "textures": [],
-      "optimize": "pnpm models:optimize <source> --name g5-arabian-oryx-original",
-      "status": "unlinked",
-      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
     }
   ]
 }
