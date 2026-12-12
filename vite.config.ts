@@ -171,17 +171,22 @@ function vitePluginPublicPlatformConfig(): Plugin {
 // USDZ is not recognized by the development server's MIME table. Set the
 // correct type only for real files, so SPA fallback HTML remains detectable.
 function vitePluginUsdzMime(): Plugin {
+  const middleware = (root: string) => (req: { url?: string }, res: { setHeader(name: string, value: string): void }, next: () => void) => {
+    const urlPath = (req.url || "").split("?")[0];
+    if (/^\/models\/[a-z0-9_-]+\.usdz$/i.test(urlPath)) {
+      const filename = path.join(root, urlPath);
+      if (fs.existsSync(filename)) res.setHeader("Content-Type", "model/vnd.usdz+zip");
+    }
+    next();
+  };
   return {
     name: "usdz-preview-mime",
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const urlPath = (req.url || "").split("?")[0];
-        if (/^\/models\/[a-z0-9_-]+\.usdz$/i.test(urlPath)) {
-          const filename = path.join(PROJECT_ROOT, "client", "public", urlPath);
-          if (fs.existsSync(filename)) res.setHeader("Content-Type", "model/vnd.usdz+zip");
-        }
-        next();
-      });
+      server.middlewares.use(middleware(path.join(PROJECT_ROOT, "client", "public")));
+    },
+    // `vite preview` serves the static build (dist/public) the same way.
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware(path.join(PROJECT_ROOT, "dist", "public")));
     },
   };
 }

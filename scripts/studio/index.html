@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>model studio (dev only)</title>
+<style>
+  html, body { margin: 0; background: #f6f4ec; }
+  .hs { background: #0b6e69; color: #fff; font: bold 13px sans-serif; padding: 2px 6px; border-radius: 10px; white-space: nowrap; transform: translate(-50%, -50%); }
+  model-viewer { width: 768px; height: 768px; background: transparent; --poster-color: transparent; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module" src="/node_modules/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+<model-viewer id="mv" shadow-intensity="1" shadow-softness="0.9" tone-mapping="neutral" exposure="1" interaction-prompt="none" disable-zoom></model-viewer>
+<script type="module">
+  // أداة تطوير فقط: لا تُنشر مع الموقع. كل الملفات تُخدم محليًا.
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+  import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+  await customElements.whenDefined('model-viewer');
+  const MV = customElements.get('model-viewer');
+  MV.dracoDecoderLocation = '/client/public/decoders/draco/';
+  MV.ktx2TranscoderLocation = '/client/public/decoders/basis/';
+  const mv = document.getElementById('mv');
+
+  window.studio = {
+    async load(src, orbit = '0deg 75deg 105%') {
+      mv.cameraOrbit = orbit;
+      await new Promise((resolve, reject) => {
+        mv.addEventListener('load', resolve, { once: true });
+        mv.addEventListener('error', e => reject(new Error('load failed: ' + JSON.stringify(e.detail))), { once: true });
+        mv.src = src;
+      });
+      mv.jumpCameraToGoal();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const d = mv.getDimensions(), c = mv.getBoundingBoxCenter();
+      return { size: [d.x, d.y, d.z], center: [c.x, c.y, c.z] };
+    },
+    async orbit(orbit) {
+      mv.cameraOrbit = orbit; mv.jumpCameraToGoal();
+      await new Promise(r => setTimeout(r, 300));
+    },
+    pick(points) {
+      return points.map(([x, y]) => {
+        const hit = mv.positionAndNormalFromPoint(x, y);
+        if (!hit) return null;
+        const f = v => [v.x, v.y, v.z].map(n => +n.toFixed(3)).join(' ');
+        return { position: f(hit.position), normal: f(hit.normal) };
+      });
+    },
+    hotspots(list) {
+      mv.querySelectorAll('.hs').forEach(e => e.remove());
+      for (const h of list) {
+        const el = document.createElement('div');
+        el.className = 'hs'; el.slot = 'hotspot-' + h.id;
+        el.dataset.position = h.position; el.dataset.normal = h.normal;
+        el.textContent = h.label; mv.appendChild(el);
+      }
+    },
+    async usdz(src) {
+      const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/client/public/decoders/draco/'));
+      const gltf = await loader.loadAsync(src);
+      const bytes = await new USDZExporter().parseAsync(gltf.scene, { quickLookCompatible: true, maxTextureSize: 768 });
+      let s = ''; const CH = 0x8000;
+      for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      return btoa(s);
+    },
+  };
+  window.studioReady = true;
+</script>
+</body>
+</html>

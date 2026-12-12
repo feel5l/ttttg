@@ -59,7 +59,17 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  // AR assets: Quick Look needs USDZ served as model/vnd.usdz+zip, and the local
+  // Draco/Basis decoders need application/wasm (express' MIME table lacks usdz).
+  app.use(
+    express.static(distPath, {
+      setHeaders(res, filePath) {
+        if (filePath.endsWith(".usdz")) res.setHeader("Content-Type", "model/vnd.usdz+zip");
+        else if (filePath.endsWith(".glb")) res.setHeader("Content-Type", "model/gltf-binary");
+        else if (filePath.endsWith(".wasm")) res.setHeader("Content-Type", "application/wasm");
+      },
+    })
+  );
 
   // the app's not-found page keeps a real 404 status for crawlers
   app.get("/404", (_req, res) => {
