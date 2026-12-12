@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معلومة النموذج</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;color:#1f3a31;font-family:-apple-system,"SF Arabic","Geeza Pro",Tahoma,sans-serif}
+  main{height:100%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 18px}
+  strong{font-size:19px;font-weight:800}
+  span{font-size:15px;line-height:1.5;color:#3f5f52}
+</style>
+</head>
+<body>
+<main><strong id="t"></strong><span id="s"></span></main>
+<script>
+  // Text only: values are inserted with textContent, never as HTML.
+  var q = new URLSearchParams(location.search);
+  document.getElementById('t').textContent = (q.get('t') || '').slice(0, 60);
+  document.getElementById('s').textContent = (q.get('s') || '').slice(0, 120);
+</script>
+</body>
+</html>
