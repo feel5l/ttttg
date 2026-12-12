@@ -1,0 +1,233 @@
+{
+  "generated": "2026-12-12",
+  "notes": [
+    "الملفات الأصلية في Git: client/public/models/additional-2026-12-12/ @ e5f2cc98456e4eee52d9418fbdfab1a854d88dab",
+    "GLB: هندسة Draco + خامات KTX2 (ETC1S للون الأساسي، UASTC لـ Normal/MetallicRoughness)؛ تُفك محليًا من /decoders/.",
+    "USDZ: مولَّد آليًا من نسخة مبسطة (~60 ألف مثلث، خامات PNG 768) عبر scripts/model-studio.mjs؛ لم يُختبر على جهاز Apple فعلي.",
+    "النماذج غير المربوطة (unlinked) تنتظر تحديد الدرس المناسب."
+  ],
+  "models": [
+    {
+      "id": "arabian-oryx",
+      "source": "g5-arabian-oryx-textured.glb",
+      "glb": "/models/arabian-oryx.glb",
+      "usdz": "/models/arabian-oryx.usdz",
+      "glb_mb": 2.13,
+      "usdz_mb": 8.65,
+      "triangles": 149972,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name arabian-oryx --real-size 1.7",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ٨: التغيرات في الأنظمة البيئية (يستبدل صورة المها ثنائية الأبعاد)"
+    },
+    {
+      "id": "fossil-fuel-layers",
+      "source": "energy-fossil-fuel-layers.glb",
+      "glb": "/models/fossil-fuel-layers.glb",
+      "usdz": "/models/fossil-fuel-layers.usdz",
+      "glb_mb": 2.51,
+      "usdz_mb": 7.2,
+      "triangles": 149968,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name fossil-fuel-layers",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ١١: مصادر الطاقة"
+    },
+    {
+      "id": "solar-wind-power",
+      "source": "energy-solar-wind-power.glb",
+      "glb": "/models/solar-wind-power.glb",
+      "usdz": "/models/solar-wind-power.usdz",
+      "glb_mb": 2.43,
+      "usdz_mb": 12.24,
+      "triangles": 149992,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name solar-wind-power",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ١١: مصادر الطاقة"
+    },
+    {
+      "id": "hydroelectric-dam",
+      "source": "energy-hydroelectric-dam-variant-1.glb",
+      "glb": "/models/hydroelectric-dam.glb",
+      "usdz": "/models/hydroelectric-dam.usdz",
+      "glb_mb": 2.29,
+      "usdz_mb": 9.79,
+      "triangles": 149994,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name hydroelectric-dam",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ١١: مصادر الطاقة"
+    },
+    {
+      "id": "geothermal-plant",
+      "source": "energy-geothermal-plant-variant-1.glb",
+      "glb": "/models/geothermal-plant.glb",
+      "usdz": "/models/geothermal-plant.usdz",
+      "glb_mb": 2.42,
+      "usdz_mb": 9.54,
+      "triangles": 149994,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name geothermal-plant",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ١١: مصادر الطاقة"
+    },
+    {
+      "id": "biomass-energy",
+      "source": "energy-biomass-variant-1.glb",
+      "glb": "/models/biomass-energy.glb",
+      "usdz": "/models/biomass-energy.usdz",
+      "glb_mb": 2.44,
+      "usdz_mb": 10.57,
+      "triangles": 149998,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name biomass-energy",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ١١: مصادر الطاقة"
+    },
+    {
+      "id": "sand-vs-clay-texture",
+      "source": "soil-sand-vs-clay.glb",
+      "glb": "/models/sand-vs-clay-texture.glb",
+      "usdz": "/models/sand-vs-clay-texture.usdz",
+      "glb_mb": 2.41,
+      "usdz_mb": 10.02,
+      "triangles": 149992,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name sand-vs-clay-texture",
+      "status": "linked",
+      "lesson": "الصف الثالث — الدرس ١١: التربة (يستبدل clay-soil)"
+    },
+    {
+      "id": "beaver-dam-across",
+      "source": "g5-beaver-dam-across.glb",
+      "glb": "/models/beaver-dam-across.glb",
+      "usdz": "/models/beaver-dam-across.usdz",
+      "glb_mb": 2.35,
+      "usdz_mb": 11.84,
+      "triangles": 150000,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name beaver-dam-across",
+      "status": "linked",
+      "lesson": "الصف الخامس — الدرس ٨: التغيرات في الأنظمة البيئية (يستبدل g5-beaver-dam)"
+    },
+    {
+      "id": "soil-horizons-cube",
+      "source": "soil-horizons-cube.glb",
+      "glb": "/models/soil-horizons-cube.glb",
+      "usdz": "/models/soil-horizons-cube.usdz",
+      "glb_mb": 2.37,
+      "usdz_mb": 7.09,
+      "triangles": 187692,
+      "textures": [
+        "image/ktx2 768x768",
+        "image/ktx2 768x768",
+        "image/ktx2 768x768"
+      ],
+      "optimize": "pnpm models:optimize <source> --name soil-horizons-cube --texture 768",
+      "status": "linked",
+      "lesson": "الصف الثالث — الدرس ١١: التربة (يستبدل soil-summary)"
+    },
+    {
+      "id": "energy-hydroelectric-dam",
+      "source": "energy-hydroelectric-dam.glb",
+      "glb": "/models/energy-hydroelectric-dam.glb",
+      "usdz": "/models/energy-hydroelectric-dam.usdz",
+      "glb_mb": 0.53,
+      "usdz_mb": 3.39,
+      "triangles": 149968,
+      "textures": [],
+      "optimize": "pnpm models:optimize <source> --name energy-hydroelectric-dam",
+      "status": "unlinked",
+      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
+    },
+    {
+      "id": "energy-hydroelectric-dam-variant-2",
+      "source": "energy-hydroelectric-dam-variant-2.glb",
+      "glb": "/models/energy-hydroelectric-dam-variant-2.glb",
+      "usdz": "/models/energy-hydroelectric-dam-variant-2.usdz",
+      "glb_mb": 2.29,
+      "usdz_mb": 9.79,
+      "triangles": 149994,
+      "textures": [
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024",
+        "image/ktx2 1024x1024"
+      ],
+      "optimize": "pnpm models:optimize <source> --name energy-hydroelectric-dam-variant-2",
+      "status": "unlinked",
+      "note": "مطابقة بايتًا ببايت لـ energy-hydroelectric-dam-variant-1.glb (MD5 ce08856e…) قبل الضغط"
+    },
+    {
+      "id": "energy-geothermal-plant",
+      "source": "energy-geothermal-plant.glb",
+      "glb": "/models/energy-geothermal-plant.glb",
+      "usdz": "/models/energy-geothermal-plant.usdz",
+      "glb_mb": 0.53,
+      "usdz_mb": 3.42,
+      "triangles": 149988,
+      "textures": [],
+      "optimize": "pnpm models:optimize <source> --name energy-geothermal-plant",
+      "status": "unlinked",
+      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
+    },
+    {
+      "id": "energy-biomass",
+      "source": "energy-biomass.glb",
+      "glb": "/models/energy-biomass.glb",
+      "usdz": "/models/energy-biomass.usdz",
+      "glb_mb": 0.53,
+      "usdz_mb": 3.42,
+      "triangles": 149996,
+      "textures": [],
+      "optimize": "pnpm models:optimize <source> --name energy-biomass",
+      "status": "unlinked",
+      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
+    },
+    {
+      "id": "g5-arabian-oryx-original",
+      "source": "g5-arabian-oryx-original.glb",
+      "glb": "/models/g5-arabian-oryx-original.glb",
+      "usdz": "/models/g5-arabian-oryx-original.usdz",
+      "glb_mb": 0.49,
+      "usdz_mb": 3.43,
+      "triangles": 149986,
+      "textures": [],
+      "optimize": "pnpm models:optimize <source> --name g5-arabian-oryx-original",
+      "status": "unlinked",
+      "note": "نسخة بلا خامات ولا ألوان (تظهر رمادية)"
+    }
+  ]
+}

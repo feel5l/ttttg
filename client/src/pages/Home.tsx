@@ -11,25 +11,12 @@ import { useTeacherMode } from '@/hooks/useTeacherMode';
 const simulationIds: ModelId[] = ['beaver', 'roots', 'forest', 'drought', 'pollution'];
 type LessonVisual = NonNullable<(typeof lessons)[number]['visuals']>[number];
 
-const modelSymbols: Record<ModelId, string> = {
-  camel: '01', lizard: '02', fish: '03', beaver: '04', roots: '05', forest: '06', drought: '07', pollution: '08', leopard: '09',
-  earthquake: '01', volcano: '02', landslide: '03', magma: '04', lava: '05',
-  'ice-weathering': '01', 'root-weathering': '02', 'rock-fragments': '03', 'water-erosion': '04', 'wind-erosion': '05', deposition: '06',
-  'soil-layers': '01', humus: '02', 'sandy-soil': '03', 'clay-soil': '04', 'agricultural-soil': '05', 'earth-changes-summary': '06', 'weathering-summary': '07', 'soil-summary': '06',
-  // ── الصف الخامس ──
-  'g5-bare-rocks': '01', 'g5-pioneer-species': '02', 'g5-grasses-shrubs': '03', 'g5-climax-community': '04',
-  'g5-secondary-succession': '05', 'g5-tree-rings': '06', 'g5-beaver-dam': '07', 'g5-arabian-oryx': '08',
-  'g5-earthquake': '01', 'g5-volcano': '02', 'g5-landslide': '03', 'g5-magma': '04', 'g5-lava': '05', 'g5-earth-summary': '06',
-  'g5-ice-weather': '01', 'g5-root-weather': '02', 'g5-rock-frags': '03', 'g5-water-erosion': '04', 'g5-wind-erosion': '05', 'g5-deposition': '06', 'g5-weather-summary': '07',
-  'g5-soil-layers': '01', 'g5-humus': '02', 'g5-sandy-soil': '03', 'g5-clay-soil': '04', 'g5-agri-soil': '05', 'g5-soil-summary': '06',
-};
-
 function Preview({ model }: { model: ScienceModel }) {
   const [failed, setFailed] = useState(false);
   return <div className={`preview preview-${model.id}`}>
     <span className="preview-orbit orbit-one" /><span className="preview-orbit orbit-two" />
     {failed ? <div className="preview-placeholder" aria-label="المعاينة غير متاحة"><Box size={38} strokeWidth={1.2} /><span>المعاينة غير متاحة</span></div> : <img src={model.previewSrc || `/previews/${model.id}.png`} alt={`معاينة ${model.name}`} onError={() => setFailed(true)} />}
-    <span className="preview-index">{modelSymbols[model.id]} / {model.total || '09'}</span>
+    <span className="preview-index">{model.number} / {model.total || '09'}</span>
     <span className="preview-corner"><Rotate3D size={16} /> {model.assetType === 'visual' ? 'مرجع' : '3D'}</span>
     <span className="preview-labels" aria-label={`تسميات توضيحية لصورة ${model.name}`}>
       {model.labels.map(label => <span key={label}>{label}</span>)}

@@ -15,7 +15,9 @@
     "dev:static": "vite --host 0.0.0.0 --port ${PORT:-3000} --strictPort",
     "build:static": "vite build",
     "models:check": "node scripts/models.mjs check",
-    "models:optimize": "node scripts/models.mjs optimize"
+    "models:optimize": "node scripts/models.mjs optimize",
+    "models:rescale": "node scripts/models.mjs rescale",
+    "decoders:copy": "node scripts/copy-decoders.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1164.0",
@@ -103,9 +105,11 @@
     "@vitejs/plugin-react": "^5.0.4",
     "add": "^2.0.6",
     "autoprefixer": "^10.4.20",
+    "draco3dgltf": "1.5.9",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.25.0",
     "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "1.2.0",
     "pnpm": "10.18.0",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
