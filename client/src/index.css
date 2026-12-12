@@ -65,7 +65,7 @@
 
 /* Arabic labels pinned to model parts. Hidden until "show parts" is pressed,
    always visible inside a WebXR AR session so students can read them in place. */
-.hotspot{display:none;position:relative;width:16px;height:16px;pointer-events:none}
+.hotspot{display:none;position:relative;width:16px;height:16px;padding:0;border:0;background:none;cursor:pointer;font:inherit}
 .labels-on .hotspot,model-viewer[ar-status="session-started"] .hotspot{display:block}
 .hotspot-dot{position:absolute;inset:0;border-radius:50%;background:#d7a742;border:3px solid #fff;box-shadow:0 1px 4px #0005}
 /* model-viewer centres the hotspot element on its 3D point, so only the dot sizes it;
@@ -97,3 +97,14 @@ model-viewer[ar-status="session-started"] .ar-info{display:flex;flex-direction:c
   .mobile-grade-tab.active{background:#1f7060;color:#fff;border-color:#1b6454;box-shadow:0 3px 12px #1f706035}
   .mobile-grade-tab.active span{background:#ffffff25;color:#fff}
 }
+
+/* Hotspot tour (phase 4): the selected part grows and its label is highlighted. */
+.hotspot:focus-visible{outline:3px solid #f4b400;outline-offset:3px;border-radius:50%}
+.hotspot.active .hotspot-dot{background:#f4b400;transform:scale(1.35);transition:transform .25s}
+.hotspot.active .hotspot-label{background:#1f3a31;color:#fff;border-color:#f4b400}
+.spot-tour{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid #cfe0d2;border-radius:12px;background:#f6faf6}
+.spot-tour>button{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid #cfe0d2;background:#fff;color:#1f3a31;cursor:pointer}
+.spot-tour>button:disabled{opacity:.45;cursor:default}
+.spot-tour-text{flex:1;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.6;color:#33493f}
+.spot-tour-text strong{color:#1f3a31}
+@media (prefers-reduced-motion:reduce){.hotspot.active .hotspot-dot{transition:none}}
