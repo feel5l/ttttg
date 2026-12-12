@@ -159,7 +159,7 @@ export default function Home() {
 
         <section className="explore-section" id="viewer">
           <div className="explore-heading"><div><span className="section-kicker">مساحة الاستكشاف <span>/</span> النموذج {model.number}</span><h2>لنلقِ نظرة عن قرب.</h2></div><p><Rotate3D size={18} /> اسحب المجسم لتدويره واستكشفه من كل الجهات</p></div>
-          <ModelViewer key={`viewer-${model.id}`} model={model} teacher={teacher} />
+          <ModelViewer key={`viewer-${model.id}`} model={model} teacher={teacher} lessonModels={lesson.models.map(entry => ({ id: entry.id, name: entry.name }))} onSelectModel={id => { const index = lesson.models.findIndex(entry => entry.id === id); if (index >= 0) chooseModel(index); }} />
           {simulationIds.includes(model.id) && <EnvironmentSimulation key={`simulation-${model.id}`} id={model.id as SimulationId} teacher={teacher} />}
           {lesson.simulationUrl && (
             <SimulationLauncher

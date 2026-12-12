@@ -1,9 +1,11 @@
 // Must stay the first import: it sets the local decoder paths before model-viewer loads.
 import { DRACO_DECODER_LOCATION, KTX2_TRANSCODER_LOCATION } from '@/lib/modelViewerConfig';
 import { ModelViewerElement } from '@google/model-viewer';
-import { createElement, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Expand, Eye, Gauge, HelpCircle, Info, Maximize2, Minus, Move3D, Plus, RotateCcw, RotateCw, Sparkles, X } from 'lucide-react';
-import type { ScienceModel } from '@/data/lessons';
+import { createElement, useCallback, useEffect, useRef, useState } from 'react';
+import { AlertCircle, ArrowUpRight, Check, Lightbulb, Monitor, ChevronLeft, ChevronRight, Copy, Expand, Eye, Gauge, HelpCircle, Info, Maximize2, Minus, Move3D, Plus, RotateCcw, RotateCw, Sparkles, X } from 'lucide-react';
+import type { ModelId, ScienceModel } from '@/data/lessons';
+import CauseEffectLab from '@/components/CauseEffectLab';
+import { labFor, predictPrompts } from '@/simulations/causeEffect';
 import { spotCamera } from '@/lib/hotspotCamera';
 import { sceneFor } from '@/data/scenes';
 import { useVisualQuality } from '@/hooks/useVisualQuality';
@@ -28,8 +30,14 @@ function quickLookSrc(model: ScienceModel) {
   return `${new URL(`/models/${model.id}.usdz`, window.location.origin).href}#${params.toString()}`;
 }
 
-export default function ScienceViewer({ model, teacher }: { model: ScienceModel; teacher: boolean }) {
+export default function ScienceViewer({ model, teacher, lessonModels = [], onSelectModel }: { model: ScienceModel; teacher: boolean; lessonModels?: { id: ModelId; name: string }[]; onSelectModel?: (id: ModelId) => void }) {
   const viewer = useRef<ModelViewerElement | null>(null);
+  const layout = useRef<HTMLDivElement | null>(null);
+  const getViewer = useCallback(() => viewer.current, []);
+  const lab = labFor(model.id);
+  // «توقّع قبل أن تختبر» (teacher mode): hides the answer and lab results until revealed. Nothing is recorded.
+  const [predict, setPredict] = useState(false);
+  useEffect(() => { if (!teacher) setPredict(false); }, [teacher]);
   const stage = useRef<HTMLDivElement | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -172,6 +180,14 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
       setFullscreenError(false);
     } catch { setFullscreenError(true); }
   };
+  // Smart-board mode: the whole viewer, info card and lab go fullscreen together.
+  const boardScreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await layout.current?.requestFullscreen();
+      setFullscreenError(false);
+    } catch { setFullscreenError(true); }
+  };
   const shareUrl = typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?model=${model.id}`;
   const shareIsLocal = typeof window !== 'undefined' && (window.location.protocol !== 'https:' || ['localhost', '127.0.0.1', '0.0.0.0', '[::1]'].includes(window.location.hostname));
   const copyLink = async () => {
@@ -230,7 +246,7 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
     createElement('color-grade-effect', { key: 'grade', tonemapping: 'NEUTRAL', contrast: 0.05, saturation: 0.05 })) : null,
   arNotice ? createElement('div', { className: 'ar-notice', key: 'ar-notice', dir: 'rtl', role: 'status' }, 'للاستكشاف التفصيلي للملصقات العربية عُد إلى العارض التفاعلي واضغط «إظهار الأجزاء والتسميات».') : null);
 
-  return <div className="viewer-layout">
+  return <div className="viewer-layout" ref={layout}>
     <div className="viewer-main">
       <div className={`viewer-stage ${model.id === 'lizard' && lizardBackground === 'contrast' ? 'stage-contrast' : ''} ${model.id === 'fish' ? 'stage-ocean' : ''}`} ref={stage}>
         <div className="stage-top"><span><span className="live-dot" /> عارض ثلاثي الأبعاد</span><span className="stage-count">{model.number} / {model.total ?? '09'}</span></div>
@@ -268,6 +284,13 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
           <button onClick={toggleQuality} aria-pressed={highQuality} title={highQuality ? 'المؤثرات البصرية مفعّلة' : 'المؤثرات البصرية معطّلة لتوفير الأداء'}><Gauge size={17} /><span>{highQuality ? 'جودة بصرية عالية' : 'وضع توفير الأداء'}</span></button>
         </div>
       </div>
+      {teacher && <div className="teacher-tools">
+        <button onClick={boardScreen}><Monitor size={16} /> عرض السبورة الذكية (ملء الشاشة)</button>
+        <button className={predict ? 'active' : ''} aria-pressed={predict} onClick={() => { setPredict(!predict); setAnswer(false); }}><Lightbulb size={16} /> {predict ? 'كشف النتائج' : 'توقّع قبل أن تختبر'}</button>
+      </div>}
+      {predict && <div className="predict-card" role="note"><strong><Lightbulb size={17} /> توقّع قبل أن تختبر</strong><p>{lab ? predictPrompts[lab] : model.question}</p><small>الإجابة ونتائج التجربة مخفية الآن. ناقشوا توقعاتكم، ثم اضغط «كشف النتائج».</small></div>}
+      {lab && model.assetType !== 'visual' && <CauseEffectLab modelId={model.id} viewer={getViewer} loaded={loadState === 'loaded'} hideResults={predict}
+        focusSpot={id => { const index = spots.findIndex(spot => spot.id === id); if (index >= 0) focusSpot(index); }} lessonModels={lessonModels} selectModel={onSelectModel} />}
       {teacher && <div className="viewer-note"><Info size={16} /><span>{model.assetType === 'visual' ? 'هذا الأصل صورة مرجعية تعليمية مرفقة بالحزمة. لا يتوفر له GLB أو USDZ؛ يمكن استخدامه مرجعًا أوليًا للنمذجة لاحقًا.' : 'يظهر زر الواقع المعزز على الأجهزة الداعمة عبر رابط آمن (HTTPS)، ويستخدم iPhone ملف USDZ.'}</span><button onClick={() => setSharing(!sharing)}>{sharing ? 'إخفاء الرابط' : 'رابط النموذج'} <ArrowUpRight size={14} /></button></div>}
       {teacher && sharing && <div className="share-panel"><span>{shareIsLocal ? 'هذا رابط محلي لا يمكن للهاتف الآخر الوصول إليه عادةً. يلزم رابط HTTPS يمكن للجهازين الوصول إليه.' : 'افتح هذا الرابط على جهاز آخر لعرض النموذج نفسه مباشرة.'}</span><a href={shareUrl}>{shareUrl}</a><button onClick={copyLink}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'تم النسخ' : 'نسخ الرابط'}</button></div>}
     </div>
@@ -284,7 +307,7 @@ export default function ScienceViewer({ model, teacher }: { model: ScienceModel;
         {model.id === 'leopard' && <><button className="leopard-button" onClick={() => setShowLeopardCard(!showLeopardCard)}>{showLeopardCard ? 'إخفاء البطاقة' : 'بطاقة مهدد بالانقراض'} <Eye size={16} /></button>{showLeopardCard && <div className="leopard-card"><strong>مهدد بالانقراض ≠ منقرض</strong><p>المهدد ما زال موجودًا لكنه معرض للاختفاء؛ المنقرض لم يعد له أفراد أحياء.</p></div>}</>}
       </div>}
       {teacher && <div className="constraint"><Info size={15} /><p><strong>ملاحظة للمعلم:</strong> {model.constraint}</p></div>}
-      <div className="question-box"><div className="question-heading"><span><HelpCircle size={18} /> سؤال للتفكير</span><span>؟</span></div><div className="question-buttons"><button onClick={() => setQuestion(!question)}>{question ? 'إخفاء السؤال' : 'إظهار السؤال'}</button><button className="answer-button" onClick={() => setAnswer(!answer)}>{answer ? 'إخفاء الإجابة' : 'كشف الإجابة'}</button></div>{question && <p className="revealed-question">{model.question}</p>}{answer && <div className="revealed-answer"><strong><Check size={16} /> الإجابة المتوقعة</strong><p>{model.answer}</p></div>}</div>
+      <div className="question-box"><div className="question-heading"><span><HelpCircle size={18} /> سؤال للتفكير</span><span>؟</span></div><div className="question-buttons"><button onClick={() => setQuestion(!question)}>{question ? 'إخفاء السؤال' : 'إظهار السؤال'}</button><button className="answer-button" disabled={predict} title={predict ? 'مخفية حتى كشف النتائج' : undefined} onClick={() => setAnswer(!answer)}>{answer ? 'إخفاء الإجابة' : 'كشف الإجابة'}</button></div>{question && <p className="revealed-question">{model.question}</p>}{answer && <div className="revealed-answer"><strong><Check size={16} /> الإجابة المتوقعة</strong><p>{model.answer}</p></div>}</div>
       {(question || answer) && <button className="close-reveals" onClick={() => { setQuestion(false); setAnswer(false); }}><X size={13} /> إخفاء الكل</button>}
     </div>
   </div>;
