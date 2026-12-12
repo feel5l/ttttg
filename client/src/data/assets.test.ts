@@ -113,3 +113,16 @@ describe('models MANIFEST.json', () => {
     }
   });
 });
+
+describe('Vercel hosting config', () => {
+  it('builds the static site and serves AR files with the right MIME types', () => {
+    const config = JSON.parse(readFileSync(path.resolve(publicDir, '../../vercel.json'), 'utf8')) as
+      { buildCommand: string; outputDirectory: string; headers: { source: string; headers: { key: string; value: string }[] }[] };
+    expect(config.buildCommand).toBe('pnpm build:static');
+    expect(config.outputDirectory).toBe('dist/public');
+    const typeFor = (ext: string) => config.headers.find(rule => rule.source.endsWith(`\\.${ext}`))?.headers.find(h => h.key === 'Content-Type')?.value;
+    expect(typeFor('usdz')).toBe('model/vnd.usdz+zip');
+    expect(typeFor('glb')).toBe('model/gltf-binary');
+    expect(typeFor('wasm')).toBe('application/wasm');
+  });
+});
